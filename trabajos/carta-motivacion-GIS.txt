@@ -1,0 +1,12 @@
+Estimados/as responsables de contratación de GIS,
+
+Me dirijo a ustedes con gran entusiasmo tras conocer su oferta para un Frontend Developer Senior. La oportunidad de contribuir a proyectos con un impacto directo en el urbanismo, transporte y medio ambiente, utilizando un stack tecnológico que domino y en el que me especializo, como React 18+ y TypeScript, resuena profundamente con mis aspiraciones profesionales.
+
+Mi experiencia se centra en el diseño y la evolución de arquitecturas frontend robustas, liderando decisiones técnicas clave en áreas como la componentización, la gestión de estado (Redux, Zustand, Context API) y la optimización del rendimiento. He desarrollado interfaces complejas, colaborando estrechamente con equipos de UX/UI para asegurar la consistencia, accesibilidad y escalabilidad visual, y he contribuido activamente a la definición de estándares de calidad y la evolución de design systems. Mi capacidad para guiar a perfiles más junior y mi enfoque en la mejora continua, identificando y resolviendo ineficiencias, se alinean perfectamente con las responsabilidades descritas en su oferta.
+
+Valoro enormemente la posibilidad de trabajar en un entorno que fomenta la autonomía y el liderazgo técnico. Mi pensamiento analítico y estructurado, junto con mi curiosidad intelectual y mi interés en tecnologías emergentes, me impulsan a buscar soluciones eficientes y a aportar una visión crítica que va más allá de la mera ejecución. Estoy convencido de que mi perfil puede ser un referente técnico valioso para su equipo y contribuir significativamente a la innovación de sus productos.
+
+Agradezco de antemano su tiempo y consideración. Adjunto mi CV para su revisión y quedo a su entera disposición para una entrevista donde pueda profundizar en cómo mis habilidades y experiencia pueden beneficiar a GIS.
+
+Atentamente,
+Damian Nardini

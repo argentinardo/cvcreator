@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Personalizer — Damian Nardini</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700;800&family=Source+Sans+3:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --dark: #1a1a2e;
+      --accent: #c0392b;
+      --accent-h: #a93226;
+      --light: #f4f4ee;
+      --border: #e5e5df;
+      --text: #2c2c3a;
+      --sub: #7a7a8a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body { font-family: 'Source Sans 3', sans-serif; background: var(--light); color: var(--text); min-height: 100vh; }
+
+    /* ── Top bar ──────────────────────────────────────────────── */
+    .topbar {
+      background: var(--dark); padding: 0 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, .35);
+    }
+    .brand { display: flex; align-items: baseline; gap: 12px; }
+    .brand-name {
+      font-family: 'Raleway', sans-serif; font-weight: 800;
+      font-size: 15px; color: #fff; letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .brand-sep { color: rgba(255, 255, 255, .2); font-size: 16px; }
+    .brand-sub {
+      font-family: 'Raleway', sans-serif; font-weight: 400;
+      font-size: 11px; color: rgba(255, 255, 255, .45);
+      letter-spacing: 3px; text-transform: uppercase;
+    }
+    .btn-new {
+      background: var(--accent); color: #fff; padding: 8px 22px;
+      border: none; border-radius: 6px; cursor: pointer;
+      font-family: 'Raleway', sans-serif; font-weight: 700;
+      font-size: 13px; letter-spacing: .5px; transition: background .15s; white-space: nowrap;
+    }
+    .btn-new:hover { background: var(--accent-h); }
+
+    .topbar-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-settings {
+      background: rgba(255,255,255,.1); color: rgba(255,255,255,.7);
+      border: 1px solid rgba(255,255,255,.15); padding: 6px 14px;
+      border-radius: 6px; cursor: pointer; font-size: 12px;
+      transition: background .15s; font-family: 'Source Sans 3', sans-serif;
+    }
+    .btn-settings:hover { background: rgba(255,255,255,.18); color: #fff; }
+
+    /* ── Stats ────────────────────────────────────────────────── */
+    .stats {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 16px 40px; display: flex; gap: 40px;
+    }
+    .stat { display: flex; flex-direction: column; gap: 2px; }
+    .stat-val {
+      font-family: 'Raleway', sans-serif; font-weight: 800;
+      font-size: 26px; line-height: 1; color: var(--dark);
+    }
+    .stat-val.red { color: var(--accent); }
+    .stat-lbl { font-size: 11px; color: var(--sub); text-transform: uppercase; letter-spacing: 1.5px; }
+
+    /* ── Main ─────────────────────────────────────────────────── */
+    main { padding: 32px 40px; max-width: 1400px; margin: 0 auto; }
+    .sec-title {
+      font-family: 'Raleway', sans-serif; font-size: 10px;
+      font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--sub); margin-bottom: 14px;
+    }
+    .card {
+      background: #fff; border-radius: 8px;
+      box-shadow: 0 2px 18px rgba(0, 0, 0, .07); overflow: hidden;
+    }
+
+    /* ── Table ────────────────────────────────────────────────── */
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: var(--dark); color: rgba(255, 255, 255, .65);
+      padding: 12px 16px; text-align: left;
+      font-family: 'Raleway', sans-serif; font-size: 9px;
+      font-weight: 700; letter-spacing: 2px; text-transform: uppercase; white-space: nowrap;
+    }
+    thead th.sortable { cursor: pointer; user-select: none; }
+    thead th.sortable:hover { color: #fff; }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f9f9f4; }
+    td { padding: 12px 16px; font-size: 13px; line-height: 1.5; vertical-align: middle; }
+    td.portal { font-size: 12px; color: var(--sub); white-space: nowrap; max-width: 140px; }
+    td.desc { max-width: 320px; color: var(--sub); font-size: 12px; }
+    td.tc { text-align: center; }
+    td.date { white-space: nowrap; font-size: 12px; color: var(--sub); }
+    td .actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+    td .actions-cell a, td .actions-cell button { font-size: 11px; }
+    td .action-btn {
+      background: none; border: none; color: var(--accent);
+      text-decoration: none; font-weight: 600; cursor: pointer;
+      font-family: 'Source Sans 3', sans-serif; padding: 0;
+      font-size: 11px;
+    }
+    td .action-btn:hover { text-decoration: underline; }
+    a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+
+    .cve-sent { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    tr.is-sent td { opacity: .55; }
+    tr.is-sent td.tc { opacity: 1; }
+    tr.is-sent td.actions-cell { opacity: 1; }
+
+    .status-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 4px;
+      font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px;
+    }
+    .status-pending { background: #fef3cd; color: #856404; }
+    .status-generating { background: #d1ecf1; color: #0c5460; }
+    .status-done { background: #d4edda; color: #155724; }
+    .status-error { background: #f8d7da; color: #721c24; }
+
+    .empty { text-align: center; padding: 60px 32px; color: var(--sub); }
+    .empty .ico { font-size: 36px; margin-bottom: 12px; }
+    .empty p { font-size: 14px; }
+
+    @media (max-width: 900px) {
+      .topbar, .stats, main { padding-left: 20px; padding-right: 20px; }
+      td.desc { display: none; }
+    }
+
+    /* ── Modal ──────────────────────────────────────────────────── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0, 0, 0, .55); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+      max-width: 700px; width: 92%; max-height: 90vh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal.modal-large { max-width: 95vw; max-height: 95vh; }
+    .modal.modal-form { max-width: 700px; }
+    .modal.modal-cv { max-width: 90vw; max-height: 95vh; }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 24px; border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      font-family: 'Raleway', sans-serif; font-weight: 700;
+      font-size: 16px; color: var(--dark);
+    }
+    .modal-close {
+      background: none; border: none; font-size: 22px;
+      cursor: pointer; color: var(--sub); padding: 4px;
+      line-height: 1; transition: color .15s;
+    }
+    .modal-close:hover { color: var(--dark); }
+    .modal-body {
+      padding: 24px; overflow-y: auto; flex: 1;
+    }
+    .modal-body pre {
+      white-space: pre-wrap; word-break: break-word;
+      font-size: 13px; line-height: 1.6; color: var(--text);
+      font-family: 'Source Sans 3', sans-serif;
+    }
+
+    /* ── Form within modal ───────────────────────────────────── */
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--dark); margin-bottom: 4px;
+      font-family: 'Raleway', sans-serif; letter-spacing: .5px;
+    }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 8px 12px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 14px; font-family: 'Source Sans 3', sans-serif;
+      color: var(--text); background: #fafafa;
+      transition: border-color .15s;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--accent); background: #fff;
+    }
+    .form-group textarea { min-height: 120px; resize: vertical; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; }
+    .btn-cancel {
+      background: var(--light); border: 1px solid var(--border); color: var(--sub);
+      padding: 8px 20px; border-radius: 6px; cursor: pointer;
+      font-size: 13px; transition: background .15s;
+      font-family: 'Source Sans 3', sans-serif;
+    }
+    .btn-cancel:hover { background: var(--border); }
+    .btn-submit {
+      background: var(--accent); border: none; color: #fff;
+      padding: 8px 28px; border-radius: 6px; cursor: pointer;
+      font-weight: 700; font-size: 13px; letter-spacing: .5px;
+      transition: background .15s; font-family: 'Raleway', sans-serif;
+    }
+    .btn-submit:hover { background: var(--accent-h); }
+    .btn-submit:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* ── Steps indicator ─────────────────────────────────────── */
+    .steps { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+    .step {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--sub); text-transform: uppercase;
+      letter-spacing: .5px; font-family: 'Raleway', sans-serif; font-weight: 600;
+    }
+    .step.active { color: var(--accent); }
+    .step .step-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--border); transition: background .2s;
+    }
+    .step.active .step-dot { background: var(--accent); }
+    .step.done .step-dot { background: #27ae60; }
+    .step.done { color: #27ae60; }
+
+    /* ── Loading spinner ─────────────────────────────────────── */
+    .spinner {
+      width: 30px; height: 30px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin .8s linear infinite; margin: 20px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Toast ────────────────────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #27ae60; color: #fff; padding: 10px 20px;
+      border-radius: 8px; font-size: 13px; z-index: 1000;
+      box-shadow: 0 4px 20px rgba(0,0,0,.3);
+      animation: slideIn .3s ease;
+      font-family: 'Source Sans 3', sans-serif;
+    }
+    .toast.error { background: #e74c3c; }
+    @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } }
+
+    /* ── CV iframe ────────────────────────────────────────────── */
+    .cv-iframe { width: 100%; height: 70vh; border: none; border-radius: 4px; }
+
+    /* ── Settings modal ───────────────────────────────────────── */
+    .settings-group { margin-bottom: 20px; }
+    .settings-group h3 {
+      font-family: 'Raleway', sans-serif; font-size: 13px;
+      margin-bottom: 8px; color: var(--dark);
+    }
+    .settings-group p { font-size: 12px; color: var(--sub); margin-bottom: 8px; line-height: 1.5; }
+    .settings-group a { color: var(--accent); font-size: 12px; }
+    .key-status { font-size: 11px; margin-top: 4px; }
+    .key-status.has-key { color: #27ae60; }
+    .key-status.no-key { color: var(--accent); }
+
+    .btn-danger { background: #e74c3c; }
+    .btn-danger:hover { background: #c0392b; }
+
+    .btn-sm {
+      padding: 4px 10px; font-size: 11px;
+    }
+    .btn-outline {
+      background: transparent; border: 1px solid var(--border); color: var(--sub);
+      padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px;
+      transition: background .15s; font-family: 'Source Sans 3', sans-serif;
+    }
+    .btn-outline:hover { background: var(--light); }
+
+    /* ── Progress bar ───────────────────────────────────────── */
+    .progress-bar { height: 3px; background: var(--border); border-radius: 2px; margin: 12px 0; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .5s ease; }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── Top bar ──────────────────────────────────────────────── -->
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-name">CV Personalizer</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-sub">Damian Nardini</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-settings" onclick="app.openSettings()">Configuración</button>
+      <button class="btn-new" id="btn-new">+ Nueva postulación</button>
+    </div>
+  </div>
+
+  <!-- ── Stats ────────────────────────────────────────────────── -->
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-val" id="s-total">0</span>
+      <span class="stat-lbl">Postulaciones</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val red" id="s-pending">0</span>
+      <span class="stat-lbl">Pendientes</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val" id="s-sent">0</span>
+      <span class="stat-lbl">Enviadas</span>
+    </div>
+  </div>
+
+  <!-- ── Applications table ───────────────────────────────────── -->
+  <main>
+    <div class="sec-title">Historial de Postulaciones</div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" onclick="app.sortBy('empresa')">Empresa</th>
+            <th>Portal</th>
+            <th class="sortable" onclick="app.sortBy('fecha')">Fecha</th>
+            <th>Descripción</th>
+            <th>Acciones</th>
+            <th class="tc">Estado</th>
+            <th class="tc">Enviado</th>
+            <th class="tc"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty-state" style="display:none;">
+        <div class="ico">📄</div>
+        <p>No hay postulaciones todavía.</p>
+        <p style="font-size:12px;margin-top:4px;">Haz clic en <strong>"+ Nueva postulación"</strong> para empezar.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── Modal: Cover Letter ──────────────────────────────────── -->
+  <div class="modal-overlay" id="modal-letter">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-letter-title">Carta de motivación</span>
+        <button class="modal-close" onclick="app.closeLetterModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <pre id="modal-letter-content">Cargando...</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modal: Application Form ──────────────────────────────── -->
+  <div class="modal-overlay" id="modal-form">
+    <div class="modal modal-form">
+      <div class="modal-header">
+        <span class="modal-title">Nueva postulación</span>
+        <button class="modal-close" onclick="app.closeFormModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="application-form" onsubmit="app.submitForm(event)">
+          <div class="form-group">
+            <label>Oferta de Trabajo *</label>
+            <textarea id="f-oferta" placeholder="URL de la oferta (se intenta descargar el texto) o pega directamente el texto completo de la oferta..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label>URL de la oferta</label>
+            <input type="text" id="f-url" placeholder="Opcional: enlace público (para el registro en historial)">
+          </div>
+          <div class="form-group">
+            <label>Portal de empleo</label>
+            <input type="text" id="f-portal" placeholder="Opcional: LinkedIn, Indeed, InfoJobs... Se infiere automáticamente de la URL si no lo pones">
+          </div>
+          <div class="form-group">
+            <label>Instrucciones Adicionales</label>
+            <textarea id="f-extras" style="min-height:60px;" placeholder="Opcional: enfatizar React, destacar trabajo remoto..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" onclick="app.closeFormModal()">Cancelar</button>
+            <button type="submit" class="btn-submit" id="btn-generate">Generar CV</button>
+          </div>
+        </form>
+        <!-- Steps + Progress -->
+        <div id="form-progress" style="display:none;">
+          <div class="steps" id="form-steps"></div>
+          <div class="progress-bar"><div class="progress-bar-fill" id="form-progress-bar"></div></div>
+          <div class="spinner" id="form-spinner"></div>
+          <p style="text-align:center;font-size:13px;color:var(--sub);" id="form-step-text">Detectando idioma...</p>
+          <div style="text-align:center;margin-top:8px;">
+            <button type="button" class="btn-cancel btn-sm" onclick="app.cancelGeneration()">Cancelar</button>
+          </div>
+        </div>
+        <div id="form-done" style="display:none;text-align:center;padding:20px;">
+          <div style="font-size:48px;color:#27ae60;margin-bottom:12px;">✓</div>
+          <p style="font-size:18px;font-weight:700;color:var(--dark);">¡CV generado!</p>
+          <p style="color:var(--sub);font-size:13px;margin-top:4px;">Se ha añadido al historial.</p>
+          <div style="margin-top:16px;">
+            <button class="btn-new btn-sm" onclick="app.closeFormModal()">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modal: CV Viewer ─────────────────────────────────────── -->
+  <div class="modal-overlay" id="modal-cv">
+    <div class="modal modal-large modal-cv">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-cv-title">CV Preview</span>
+        <button class="modal-close" onclick="app.closeCVModal()">×</button>
+      </div>
+      <div class="modal-body" style="padding:8px; background:#e8e8e2;" id="cv-viewer-container">
+        <iframe id="cv-iframe" class="cv-iframe" title="CV preview"></iframe>
+      </div>
+      <div style="padding:8px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-outline btn-sm" onclick="app.toggleCVEdit()">🔓 Editar</button>
+        <button class="btn-outline btn-sm" onclick="app.downloadCV()">⬇ Descargar HTML</button>
+        <button class="btn-outline btn-sm" onclick="app.closeCVModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modal: Settings ──────────────────────────────────────── -->
+  <div class="modal-overlay" id="modal-settings">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Configuración</span>
+        <button class="modal-close" onclick="app.closeSettings()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-group">
+          <h3>Google Gemini API Key</h3>
+          <p>Necesitas una API key de Google Gemini para generar los CVs. Es gratuita (60 req/min en tier free).</p>
+          <p>Consíguela en: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></p>
+          <div class="form-group">
+            <input type="password" id="s-api-key" placeholder="Pega tu API key aquí...">
+            <div class="key-status" id="key-status"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-submit btn-sm" onclick="app.saveApiKey()">Guardar</button>
+            <button class="btn-outline btn-sm" onclick="app.toggleKeyVisibility()">Mostrar/Ocultar</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h3>Datos del Perfil</h3>
+          <p>Estos son los datos base que se envían a Gemini. Puedes editarlos antes de usarlos.</p>
+          <div class="form-group">
+            <label>Nombre del candidato</label>
+            <input type="text" id="s-name" value="Damian Nardini">
+          </div>
+          <div class="form-group">
+            <label>Foto (base64 o URL)</label>
+            <input type="text" id="s-photo" placeholder="URL o ruta relativa a la foto">
+          </div>
+        </div>
+        <div class="settings-group" style="border-top:1px solid var(--border);padding-top:16px;">
+          <h3>Datos de Contacto</h3>
+          <p>Se mostrarán en el CV generado. Deja vacío para usar los valores por defecto.</p>
+          <div class="form-group">
+            <label>Teléfono</label>
+            <input type="text" id="s-phone" value="+34 717 719 387">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="text" id="s-email" value="damiannardini@gmail.com">
+          </div>
+          <div class="form-group">
+            <label>Ubicación</label>
+            <input type="text" id="s-address" value="08018, Barcelona">
+          </div>
+          <div class="form-group">
+            <label>Web</label>
+            <input type="text" id="s-website" value="www.damiannardini.com">
+          </div>
+          <button class="btn-outline btn-sm" onclick="app.saveProfileData()">Guardar perfil</button>
+        </div>
+        <div class="settings-group" style="border-top:1px solid var(--border);padding-top:16px;">
+          <h3>Supabase</h3>
+          <p>Conecta con tu base de datos Supabase para almacenar las postulaciones.</p>
+          <div class="form-group">
+            <label>Project URL</label>
+            <input type="text" id="s-sb-url" placeholder="https://xxxxx.supabase.co">
+          </div>
+          <div class="form-group">
+            <label>Anon Key (public)</label>
+            <input type="password" id="s-sb-key" placeholder="eyJhbGciOiJIUzI1NiIs...">
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-submit btn-sm" onclick="app.saveSupabaseConfig()">Guardar y conectar</button>
+            <button class="btn-outline btn-sm" onclick="app.testSupabaseConnection()">Probar conexión</button>
+          </div>
+          <div class="key-status" id="sb-status"></div>
+        </div>
+        <div class="settings-group" style="border-top:1px solid var(--border);padding-top:16px;">
+          <h3>Datos</h3>
+          <p style="margin-bottom:12px;">Gestiona los datos almacenados en tu navegador.</p>
+          <button class="btn-outline btn-sm btn-danger" onclick="app.clearAllData()">Borrar todos los datos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ================================================================
+   CV Personalizer — Single Page Application
+   ================================================================ */
+const app = (function() {
+  'use strict';
+
+  /* ── Supabase ─────────────────────────────────────────────────── */
+  let sbClient = null;
+  let sbInitialized = false;
+  let currentCVAppId = null;
+
+  /* Profile data stays in localStorage (small, personal, no sync needed) */
+  const DEFAULT_PROFILE = {
+    personal: `Eres un desarrollador frontend con más de 10 años de experiencia construyendo interfaces web modernas, accesibles y escalables. Especializado en React y TypeScript, con fuerte inclination hacia la arquitectura frontend y la mejora continua de procesos. Combinas capacidad técnica, pensamiento estructurado y curiosidad intelectual.`,
+    tecnologias: `JavaScript, TypeScript, React, Next.js, HTML, CSS, SCSS, Tailwind, Zustand, Redux Toolkit, TanStack Query, Vite, Webpack, Jest, React Testing Library, Git, GitHub, Bitbucket, REST APIs, GraphQL, n8n, Figma, VS Code, Docker`,
+    experiencia_raw: `Desarrollo Frontend
+( +10 años)
+Suntransfers, Beezy, Multiplica - Barcelona, Globant - Argentina
+• Desarrollo de interfaces web con HTML5, CSS3 y JavaScript
+• Arquitectura CSS escalable (BEMIT, ITCSS)
+• Creación de componentes reutilizables
+• Organización de código frontend en proyectos grandes
+• Optimización de rendimiento y tiempos de carga
+• Integración con APIs y servicios backend
+• Configuración de entornos con Webpack
+• Uso de librerías y frameworks (React.js, typescript, Vue.js, storybook)
+
+Arquitecto CSS
+( +6 años)
+Consistencia visual, escalabilidad y mantenibilidad del código.
+• Definición de sistemas de diseño y estructuras CSS
+• Arquitectura CSS escalable (BEMIT, ITCSS)
+• Creación de layouts complejos y sistemas modulares
+• Desarrollo de plantillas (Handlebars, HTML estructurado)
+• Maquetación de emails responsive
+• Control de calidad visual y coherencia UI
+
+Automatización & AI-driven workflows
+( +3 años)
+Automatización de tareas repetitivas y mejora de eficiencia.
+• Automatización de procesos con n8n
+• Integración de APIs (WhatsApp, Google Workspace, etc.)
+• Diseño de flujos automatizados para reducción de tareas manuales
+• Autoalojamiento de herramientas con Docker
+• Integración de modelos LLM en entornos locales
+• Desarrollo de interfaces para gestión de automatizaciones
+• Mantenimiento y debugging de flujos en producción`,
+    formacion: `Analista en Diseño Digital\nInstituto Belgrano | Rosario | 2005\nFormación en animación 3D, diseño multimedia, creación de contenidos para video e interactivos, y desarrollo web.`,
+    idiomas_raw: `Castellano — Nativo\nInglés — Interpretación: Alta, Hablado: Medio, Escrito: Alto\nCatalán — Interpretación: Medio, Hablado: Básico, Escrito: Básico`,
+    soft_skills: 'Resolución de problemas técnicos|Pensamiento analítico|Adaptabilidad|Aprendizaje continuo|Atención al detalle|Trabajo en equipo|Comunicación técnica|Orientación a resultados'
+  };
+
+  /* Supabase helpers */
+  function getSbUrl() { return localStorage.getItem('sb_url') || ''; }
+  function getSbKey() { return localStorage.getItem('sb_key') || ''; }
+  function isSbConfigured() { return !!getSbUrl() && !!getSbKey(); }
+
+  async function initSupabase() {
+    if (sbInitialized) return true;
+    var url = getSbUrl();
+    var key = getSbKey();
+    if (!url || !key) return false;
+    try {
+      sbClient = supabase.createClient(url, key);
+      // Quick connectivity check
+      var r = await sbClient.from('applications').select('id').limit(1);
+      if (r.error && r.error.code !== 'PGRST116') {
+        // PGRST116 = empty table, which is fine
+        sbInitialized = false;
+        return false;
+      }
+      sbInitialized = true;
+      return true;
+    } catch(e) {
+      sbInitialized = false;
+      return false;
+    }
+  }
+
+  async function sbGetAll() {
+    if (!sbInitialized) return [];
+    var r = await sbClient.from('applications').select('*').order('fecha', { ascending: false });
+    if (r.error) throw new Error(r.error.message);
+    return r.data || [];
+  }
+
+  async function sbGet(id) {
+    if (!sbInitialized) return null;
+    var r = await sbClient.from('applications').select('*').eq('id', id).single();
+    if (r.error) return null;
+    return r.data;
+  }
+
+  async function sbInsert(data) {
+    if (!sbInitialized) throw new Error('Supabase no configurado');
+    var r = await sbClient.from('applications').insert(data).select().single();
+    if (r.error) throw new Error(r.error.message);
+    return r.data;
+  }
+
+  async function sbUpdate(data) {
+    if (!sbInitialized) throw new Error('Supabase no configurado');
+    var id = data.id;
+    var r = await sbClient.from('applications').update(data).eq('id', id).select().single();
+    if (r.error) throw new Error(r.error.message);
+    return r.data;
+  }
+
+  async function sbDelete(idOrObj) {
+    if (!sbInitialized) throw new Error('Supabase no configurado');
+    var id = typeof idOrObj === 'object' ? idOrObj.id : idOrObj;
+    var r = await sbClient.from('applications').delete().eq('id', id);
+    if (r.error) throw new Error(r.error.message);
+  }
+
+  /* Profile helpers (localStorage) */
+  function getProfile() {
+    var s = localStorage.getItem('cv_profile');
+    if (!s) {
+      localStorage.setItem('cv_profile', JSON.stringify(DEFAULT_PROFILE));
+      return DEFAULT_PROFILE;
+    }
+    try { return JSON.parse(s); } catch(e) { return DEFAULT_PROFILE; }
+  }
+
+  function buildProfileText(p) {
+    var parts = [];
+    if (p.personal) parts.push('--- PERFIL PERSONAL ---\n' + p.personal);
+    if (p.tecnologias) parts.push('--- TECNOLOGÍAS ---\n' + p.tecnologias);
+    if (p.experiencia_raw) parts.push('--- EXPERIENCIA ---\n' + p.experiencia_raw);
+    if (p.formacion) parts.push('--- FORMACIÓN ---\n' + p.formacion);
+    if (p.idiomas_raw) parts.push('--- IDIOMAS ---\n' + p.idiomas_raw);
+    if (p.soft_skills) {
+      parts.push('--- SOFT SKILLS ---\n' + p.soft_skills.split('|').join(', '));
+    }
+    return parts.join('\n\n');
+  }
+
+  /* ── Language Detection ────────────────────────────────────── */
+  function detectOfferLanguage(plainText, htmlSnippet) {
+    var html = String(htmlSnippet || '');
+    var raw = String(plainText || '');
+    if (!raw.trim() && !html.trim()) return 'Español';
+
+    var langM =
+      html.match(/<\s*html[^>]*\blang\s*=\s*["']([a-z]{2})/i) ||
+      html.match(/<meta[^>]+http-equiv\s*=\s*["']content-language["'][^>]+content\s*=\s*["']([a-z]{2})/i);
+    if (langM) {
+      var c = langM[1].toLowerCase();
+      if (c === 'ca') return 'Català';
+      if (c === 'en') return 'English';
+      if (c === 'es') return 'Español';
+    }
+
+    var lower = raw.toLowerCase();
+    var caHits = lower.match(/\b(perquè|pel que|pels|també|aquest|aquesta|dels|d'un|l'empresa|sol·licitud|requisits|formació|titulació|llengua|jornada|retribució|incorporació|oferta de feina|lloc de treball|coneixements|valorem|tindràs|barcelona)\b/gi);
+    var esHits = lower.match(/\b(para|también|años|donde|trabajo|solicitud|requisitos|buscamos|ofrecemos|formación|retribución|incorporación|empresa|barcelona|año)\b/gi);
+    var enHits = lower.match(/\b(the|and|with|from|that|this|your|our|team|looking for|years of experience|requirements|skills|apply|full[\s-]?time|remote|hybrid|job description|about the role|responsibilities|qualifications|nice to have|we are hiring|deadline|submit)\b/gi);
+
+    var ca = (caHits || []).length;
+    var es = (esHits || []).length;
+    var en = (enHits || []).length;
+
+    if (/sol·licitud|l·l\b|ŀ|perquè|també|pel\s+l|d'acord|lloc\s+de/i.test(raw)) ca += 5;
+
+    if (en >= 12 && en >= es + 4 && en >= ca + 4) return 'English';
+    if (ca >= 4 && ca >= es + 1) return 'Català';
+    if (es >= 5 && es > ca + 1) return 'Español';
+    if (ca > es + 1) return 'Català';
+    if (en > es && en > ca) return 'English';
+    return 'Español';
+  }
+
+  /* ── Portal detection from URL ─────────────────────────────── */
+  function portalDesdeUrl(url) {
+    try {
+      var h = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+      var map = [
+        [/indeed\./i,'Indeed'],[/linkedin\./i,'LinkedIn'],[/infojobs/i,'InfoJobs'],
+        [/tecnoempleo/i,'Tecnoempleo'],[/hays\./i,'Hays'],[/pagepersonnel/i,'Page Personnel'],
+        [/jobtome/i,'Jobtome'],[/jooble/i,'Jooble'],[/glassdoor/i,'Glassdoor'],
+        [/monster/i,'Monster'],[/computrabajo/i,'CompuTrabajo'],[/empleate\.gob/i,'SEPE / Empleate'],
+        [/plexus/i,'Plexus'],[/greenhouse\.io/i,'Greenhouse'],[/lever\.co/i,'Lever'],
+        [/workable/i,'Workable'],[/bamboohr/i,'BambooHR'],[/smartrecruiters/i,'SmartRecruiters'],
+        [/teamtailor/i,'Teamtailor'],[/welcometothejungle/i,'Welcome to the Jungle'],[/talent\.com/i,'Talent.com'],
+        [/ziprecruiter/i,'ZipRecruiter'],
+      ];
+      for (var i=0;i<map.length;i++) { if (map[i][0].test(h)) return map[i][1]; }
+      var parts = h.split('.').filter(Boolean);
+      var core = parts.length >= 2 ? parts[parts.length-2] : parts[0] || '';
+      return core ? core.charAt(0).toUpperCase() + core.slice(1) : '';
+    } catch(e) { return ''; }
+  }
+
+  /* ── Fetch offer page (via multiple CORS proxies) ──────────── */
+  async function fetchOfferPage(url) {
+    var hostname = '';
+    try { hostname = new URL(url).hostname.toLowerCase(); } catch(e) {}
+    if (hostname.indexOf('linkedin') !== -1 || hostname.indexOf('glassdoor') !== -1) {
+      throw new Error('⚠ ' + hostname.replace(/^www\./,'') + ' bloquea el acceso desde el navegador.\nPega el texto de la oferta manualmente en "Oferta de Trabajo" (Ctrl+A, Ctrl+C en la oferta).');
+    }
+    var proxies = [
+      function(u) { return 'https://corsproxy.io/?' + encodeURIComponent(u); },
+      function(u) { return 'https://corsproxy.org/?' + encodeURIComponent(u); },
+      function(u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
+      function(u) { return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u); }
+    ];
+    for (var i = 0; i < proxies.length; i++) {
+      try {
+        var proxyUrl = proxies[i](url);
+        var r = await fetch(proxyUrl, { signal: AbortSignal.timeout(15000) });
+        if (r.ok) return await r.text();
+      } catch(e) { continue; }
+    }
+    throw new Error('No se pudo descargar la URL. Pega el texto de la oferta directamente.');
+  }
+
+  function htmlToText(html) {
+    return html
+      .replace(/<script[\s\S]*?<\/script>/gi,'')
+      .replace(/<style[\s\S]*?<\/style>/gi,'')
+      .replace(/<[^>]+>/g,' ')
+      .replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+      .replace(/&quot;/g,'"').replace(/&#39;/g,"'")
+      .replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n')
+      .trim().substring(0, 15000);
+  }
+
+  /* ── Gemini API ───────────────────────────────────────────── */
+  function getApiKey() { return localStorage.getItem('gemini_api_key') || ''; }
+
+  function buildSystemPrompt(profile, idiomaCv) {
+    var langMap = {
+      Español: { code:'es', instr:'Toda la salida (JSON) debe estar en español estándar.' },
+      English: { code:'en', instr:'The entire JSON output must be in natural English.' },
+      Català:  { code:'ca', instr:'Tota la sortida (JSON) ha d\'estar en català normatiu.' }
+    };
+    var L = langMap[idiomaCv] || langMap['Español'];
+
+    return `Eres un experto de RRHH con 15 años de experiencia seleccionando talento tech y redactando materiales de candidatura que consiguen entrevistas. Tu trabajo es adaptar el CV y redactar la carta de motivación del candidato para una oferta concreta, maximizando la relevancia y el impacto.
+
+REGLAS ABSOLUTAS:
+1. NUNCA inventes información. Solo usa datos reales del perfil.
+2. Agrupa la experiencia por ROL/ACTIVIDAD con duración total, nunca cronológicamente.
+3. Responde SOLO con JSON válido, sin texto extra ni bloques de código markdown.
+
+--- IDIOMA DE SALIDA (OBLIGATORIO) ---
+Idioma: "${idiomaCv}" (código HTML: "${L.code}").
+${L.instr}
+- Incluye "lang_html": "${L.code}" en el JSON.
+- "titulos_ui" son los encabezados visibles del CV. Deben estar en el idioma de salida.
+- "anios" debe usar fórmula natural en ese idioma ("+10 years", "+10 ans", "+10 años").
+- "idiomas": nombres de lenguas y niveles en el idioma de salida.
+- "soft_skills": lista de habilidades blandas en el idioma de salida.
+- "formacion": traduce según datos reales; no inventes titulaciones.
+- "carta_motivacion": 220-260 palabras, firmada: Damian Nardini
+
+--- CRITERIOS DE ADAPTACIÓN ---
+SOBRE_MI (3-4 frases): conecta con el rol/stack; menciona 2-3 habilidades más relevantes; muestra fit cultural.
+TECNOLOGÍAS: primero las que menciona la oferta; solo las relevantes; una por item.
+EXPERIENCIA: ordenada de más a menos relevante; máx 3 roles; 5-6 bullets el principal, 3-4 los secundarios; usa keywords de la oferta.
+DESCRIPCION_OFERTA (2-3 frases): resume qué busca la empresa.
+CARTA_MOTIVACION: 220-260 palabras, profesional, sin clichés.
+
+--- PERFIL DEL CANDIDATO ---
+${profile}
+
+Respuesta (JSON estricto, sin markdown):
+{
+  "lang_html": "${L.code}",
+  "titulos_ui": { "sobre_mi":"...", "tecnologias":"...", "idiomas":"...", "soft_skills":"...", "experiencia":"...", "formacion":"..." },
+  "empresa_oferta": "nombre corto",
+  "descripcion_oferta": "Resumen en 2-3 frases de la oferta",
+  "titulo_rol": "Rol preciso adaptado al puesto",
+  "sobre_mi": "3-4 frases",
+  "tecnologias": ["Tech1", "Tech2"],
+  "soft_skills": ["hab1", "hab2"],
+  "idiomas": [{ "nombre": "...", "nivel": "..." }],
+  "formacion": { "titulo":"...", "centro_ubicacion":"...", "anio":"...", "descripcion":"..." },
+  "experiencia": [{ "titulo":"...", "anios":"...", "subtitulo":"...", "items":["..."] }],
+  "carta_motivacion": "Texto completo\\n\\nFirma: Damian Nardini"
+}`;
+  }
+
+  async function callGemini(systemPrompt, userMessage) {
+    var key = getApiKey();
+    if (!key) throw new Error('No API key configurada. Ve a Configuración y añade tu Gemini API key.');
+
+    var body = {
+      contents: [{ role: 'user', parts: [{ text: userMessage }] }],
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      generationConfig: {
+        temperature: 0.4,
+        maxOutputTokens: 12000,
+        responseMimeType: 'application/json'
+      }
+    };
+
+    var model = 'gemini-2.5-flash';
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + key;
+
+    var response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(120000)
+    });
+
+    if (!response.ok) {
+      var errBody = await response.text();
+      if (response.status === 429) throw new Error('Límite de solicitudes alcanzado. Espera un momento.');
+      if (response.status === 403) throw new Error('API key inválida. Verifica la key en Configuración.');
+      throw new Error('Error Gemini: ' + response.status + ' ' + errBody);
+    }
+
+    var json = await response.json();
+    var text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) throw new Error('Gemini no devolvió contenido. Intenta de nuevo.');
+
+    // Try parse JSON
+    try {
+      return JSON.parse(text);
+    } catch(e) {
+      // Try to extract JSON from markdown code blocks
+      var m = text.match(/```(?:json)?\s*\n?([\s\S]*?)\n?\s*```/);
+      if (m) {
+        try { return JSON.parse(m[1]); } catch(e2) { /* fall through */ }
+      }
+      throw new Error('No se pudo parsear JSON de Gemini. Respuesta: ' + text.substring(0, 500));
+    }
+  }
+
+  /* ── CV Template ────────────────────────────────────────────── */
+  function getCVTemplate() {
+    return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Damian Nardini CV</title>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700;800&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --dark: #1a1a2e; --mid: #3a3a4a; --accent: #c0392b;
+    --light: #f5f5f0; --white: #ffffff; --border: #ddd;
+    --text: #333; --subtext: #666;
+  }
+  body {
+    font-family: 'Source Sans 3', sans-serif; background: #e8e8e2;
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: 100vh; padding: 30px 16px; color: var(--text);
+  }
+  .cv {
+    width: 210mm; min-height: 297mm; background: var(--white);
+    box-shadow: 0 8px 40px rgba(0,0,0,.18); display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  .header {
+    display: flex; gap: 0; background: var(--white);
+    padding: 0 20px 0 0; align-items: center;
+    border-top: 4px solid #3a3a4a; border-bottom: 4px solid #3a3a4a;
+  }
+  .photo-wrap { width: 280px; height: 150px; overflow: hidden; flex-shrink: 0; }
+  .photo-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  .photo-placeholder {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: linear-gradient(135deg, #2c3e50 0%, #4a5568 100%);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 36px; font-family: 'Raleway', sans-serif;
+    font-weight: 700; border: 3px solid var(--dark); letter-spacing: 1px;
+  }
+  .header-info { padding: 18px 18px 18px 30px; display: flex; flex-direction: column; }
+  .header-info h1 {
+    font-family: 'Raleway', sans-serif; font-weight: 800; font-size: 36px;
+    letter-spacing: 2px; color: var(--dark); text-transform: uppercase;
+    line-height: 1; margin-bottom: 4px;
+  }
+  .header-info .role {
+    font-family: 'Source Sans 3', sans-serif; font-size: 14px; font-weight: 300;
+    color: var(--subtext); letter-spacing: 1px; margin-bottom: 14px;
+  }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; margin-top: auto; }
+  .contact-item {
+    display: flex; align-items: center; gap: 7px; font-size: 12.5px;
+    color: var(--mid); text-decoration: none;
+  }
+  .contact-item svg { width: 13px; height: 13px; flex-shrink: 0; opacity: .6; }
+  .contact-item:hover { color: var(--accent); }
+  .body { display: grid; grid-template-columns: 280px 1fr; }
+  .sidebar {
+    background: var(--light); border-right: 1px solid var(--border);
+    padding: 28px 20px; display: flex; flex-direction: column; gap: 28px;
+    border-bottom: 4px solid #3a3a4a;
+  }
+  .sidebar-section h2 {
+    font-family: 'Raleway', sans-serif; font-size: 12px; font-weight: 700;
+    letter-spacing: 2.5px; text-transform: uppercase; color: var(--dark);
+    margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent);
+  }
+  .sidebar p { font-size: 12px; line-height: 1.5; color: var(--mid); }
+  .tech-list, .soft-skills-list { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+  .tech-list li, .soft-skills-list li {
+    font-size: 12px; color: var(--mid); text-align: center;
+    padding: 1px 5px; border: 1px solid #e0e0d8; border-radius: 3px;
+  }
+  .lang-item { display: flex; flex-direction: column; margin-top: 14px; padding-bottom: 10px; position: relative; border-bottom: 1px solid #e0e0d8; }
+  .lang-item strong {
+    font-size: 12px; font-weight: 600; color: var(--dark);
+    display: block; margin-bottom: 2px; min-width: 78px;
+  }
+  .lang-item span { font-size: 12px; color: var(--subtext); line-height: 1.4; }
+  .main { padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; }
+  .section-title {
+    font-family: 'Raleway', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--dark);
+    padding-bottom: 8px; border-bottom: 2px solid var(--dark); margin-bottom: 16px;
+  }
+  .exp-entry { margin-bottom: 20px; position: relative; padding-left: 16px; }
+  .exp-entry::before {
+    content: ''; position: absolute; left: 0; top: 7px;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--dark); z-index: 2;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .exp-entry:not(:last-child)::after {
+    content: ''; position: absolute; left: 3px; top: 14px; bottom: -30px;
+    width: 1px; background: var(--dark); opacity: .2; z-index: 1;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .exp-entry:last-child { margin-bottom: 0; }
+  .exp-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1px; }
+  .exp-title { font-family: 'Raleway', sans-serif; font-size: 14px; font-weight: 700; color: var(--dark); }
+  .exp-years { font-size: 11px; color: var(--subtext); font-style: italic; white-space: nowrap; }
+  .exp-subtitle { font-size: 12px; color: var(--subtext); font-style: italic; margin-bottom: 8px; }
+  .exp-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .exp-list li {
+    font-size: 12px; color: var(--mid); line-height: 1.4; padding-left: 14px;
+    position: relative;
+  }
+  .exp-list li::before {
+    content: '\u2022'; position: absolute; left: 2px; color: var(--accent);
+    font-size: 13px; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .edu-entry { padding-left: 16px; position: relative; }
+  .edu-entry::before {
+    content: ''; position: absolute; left: 0; top: 6px;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--dark);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .edu-title {
+    font-family: 'Raleway', sans-serif; font-size: 13px; font-weight: 700;
+    color: var(--dark); text-transform: uppercase; letter-spacing: .5px;
+  }
+  .edu-school {
+    font-size: 12px; color: var(--subtext); font-style: italic; margin-bottom: 5px;
+    display: flex; justify-content: space-between;
+  }
+  .edu-desc { font-size: 12px; color: var(--mid); line-height: 1.55; }
+  @page { margin: 0; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .cv { box-shadow: none; width: 100%; min-height: auto; }
+    .sidebar { background: var(--light) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media (max-width: 600px) { .cv { width: 100%; min-height: auto; } }
+</style>
+</head>
+<body>
+<article class="cv">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="photo-wrap" id="photo-container"></div>
+    <div class="header-info">
+      <h1 id="cv-name"></h1>
+      <p class="role" id="cv-role"></p>
+      <div class="contact-grid" id="cv-contact"></div>
+    </div>
+  </header>
+  <!-- BODY -->
+  <div class="body">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <h2 id="cv-about-title">Sobre mí</h2>
+        <p id="cv-about"></p>
+      </div>
+      <div class="sidebar-section" id="cv-tech-section">
+        <h2 id="cv-tech-title">Tecnologías</h2>
+        <ul class="tech-list" id="cv-tech"></ul>
+      </div>
+      <div class="sidebar-section" id="cv-lang-section">
+        <h2 id="cv-lang-title">Idiomas</h2>
+        <div id="cv-langs"></div>
+      </div>
+      <div class="sidebar-section" id="cv-soft-section">
+        <h2 id="cv-soft-title">Soft Skills</h2>
+        <ul class="soft-skills-list" id="cv-soft"></ul>
+      </div>
+    </aside>
+    <!-- MAIN -->
+    <main class="main">
+      <section>
+        <h2 class="section-title" id="cv-exp-title">Experiencia Profesional</h2>
+        <div id="cv-exp"></div>
+      </section>
+      <section>
+        <h2 class="section-title" id="cv-edu-title">Formación</h2>
+        <div class="edu-entry" id="cv-edu"></div>
+      </section>
+    </main>
+  </div>
+</article>
+</body>
+</html>`;
+  }
+
+  /* ── CV Generation ──────────────────────────────────────────── */
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function escAttr(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+  }
+
+  function generateCVHTML(d, candidateName, photoSrc, contact) {
+    var t = getCVTemplate();
+    var c = contact || {};
+    var phone = c.phone || '+34 717 719 387';
+    var email = c.email || 'damiannardini@gmail.com';
+    var address = c.address || '08018, Barcelona';
+    var website = c.website || 'www.damiannardini.com';
+    var phoneClean = phone.replace(/[^+\d]/g, '');
+
+    // Replace content using data-attribute markers for reliability
+    t = t.replace(/id="cv-name">([^<]*)/,'id="cv-name">' + esc(d.titulo_rol || candidateName + ' — ' + (d.empresa_oferta||'')));
+
+    // Build the role line from titulo_rol
+    t = t.replace(/class="role"><\/p>/,'class="role">' + esc(d.titulo_rol || '') + '</p>');
+
+    // Contact info (from profile settings)
+    t = t.replace('id="cv-contact"></div>', 'id="cv-contact">' +
+      '<a class="contact-item" href="tel:' + escAttr(phoneClean) + '">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.1 1.18 2 2 0 012.11 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>' + esc(phone) + '</a>' +
+      '<a class="contact-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>' + esc(address) + '</a>' +
+      '<a class="contact-item" href="mailto:' + escAttr(email) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>' + esc(email) + '</a>' +
+      '<a class="contact-item" href="http://' + escAttr(website) + '" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>' + esc(website) + '</a></div>');
+
+    // Photo
+    var effectivePhoto = photoSrc || 'foto.jpg';
+    var photoContainer = '<img src="' + escAttr(effectivePhoto) + '" alt="">';
+    t = t.replace('id="photo-container"></div>', 'id="photo-container">' + photoContainer + '</div>');
+
+    // About me
+    t = t.replace(/id="cv-about-title">([^<]*)/,'id="cv-about-title">' + esc((d.titulos_ui||{}).sobre_mi||'Sobre mí'));
+    t = t.replace(/id="cv-about">([^<]*)/,'id="cv-about">' + esc(d.sobre_mi||''));
+
+    // Technologies
+    t = t.replace(/id="cv-tech-title">([^<]*)/,'id="cv-tech-title">' + esc((d.titulos_ui||{}).tecnologias||'Tecnologías'));
+    var techHtml = (d.tecnologias||[]).map(function(x){ return '<li>' + esc(x.trim()) + '</li>'; }).join('');
+    t = t.replace(/id="cv-tech">([^<]*)/,'id="cv-tech">' + techHtml);
+
+    // Languages
+    t = t.replace(/id="cv-lang-title">([^<]*)/,'id="cv-lang-title">' + esc((d.titulos_ui||{}).idiomas||'Idiomas'));
+    var langHtml = (d.idiomas||[]).map(function(i){
+      return '<div class="lang-item"><strong>' + esc(i.nombre) + '</strong><span>' + esc(i.nivel) + '</span></div>';
+    }).join('');
+    t = t.replace('id="cv-langs"></div>','id="cv-langs">' + langHtml + '</div>');
+
+    // Soft skills
+    t = t.replace(/id="cv-soft-title">([^<]*)/,'id="cv-soft-title">' + esc((d.titulos_ui||{}).soft_skills||'Soft Skills'));
+    var softHtml = (d.soft_skills||[]).map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('');
+    t = t.replace(/id="cv-soft">([^<]*)/,'id="cv-soft">' + softHtml);
+
+    // Experience
+    t = t.replace(/id="cv-exp-title">([^<]*)/,'id="cv-exp-title">' + esc((d.titulos_ui||{}).experiencia||'Experiencia Profesional'));
+    var expHtml = (d.experiencia||[]).map(function(e){
+      var bullets = (e.items||[]).map(function(i){ return '<li>' + esc(i) + '</li>'; }).join('');
+      return '<div class="exp-entry"><div class="exp-header">' +
+        '<span class="exp-title">' + esc(e.titulo) + '</span>' +
+        '<span class="exp-years">(' + esc(e.anios) + ')</span></div>' +
+        '<p class="exp-subtitle">' + esc(e.subtitulo) + '</p>' +
+        '<ul class="exp-list">' + bullets + '</ul></div>';
+    }).join('');
+    t = t.replace('id="cv-exp"></div>','id="cv-exp">' + expHtml + '</div>');
+
+    // Education
+    var fo = d.formacion || {};
+    t = t.replace(/id="cv-edu-title">([^<]*)/,'id="cv-edu-title">' + esc((d.titulos_ui||{}).formacion||'Formación'));
+    t = t.replace('id="cv-edu"></div>','id="cv-edu">' +
+      '<p class="edu-title">' + esc(fo.titulo||'') + '</p>' +
+      '<p class="edu-school"><span>' + esc(fo.centro_ubicacion||'') + '</span><span>' + esc(fo.anio||'') + '</span></p>' +
+      '<p class="edu-desc">' + (fo.descripcion||'').split('\n').map(function(l){ return esc(l); }).join('<br>') + '</p></div>');
+
+    // Lang attribute
+    t = t.replace(/<html[^>]*>/,'<html lang="' + escAttr(d.lang_html||'es') + '">');
+
+    // Title
+    t = t.replace(/<title>[^<]*<\/title>/,'<title>Damian Nardini CV - ' + esc(d.empresa_oferta||'') + '</title>');
+
+    return t;
+  }
+
+  /* ── Rendering ──────────────────────────────────────────────── */
+  function formatDate(d) {
+    var dt = new Date(d);
+    var dd = String(dt.getDate()).padStart(2,'0');
+    var mm = String(dt.getMonth()+1).padStart(2,'0');
+    var yy = dt.getFullYear();
+    return dd+'/'+mm+'/'+yy;
+  }
+
+  function getStatusLabel(status) {
+    var map = { pending:'Pendiente', generating:'Generando...', done: 'Listo', error: 'Error' };
+    return map[status] || status;
+  }
+
+  function getStatusClass(status) {
+    var map = { pending:'status-pending', generating:'status-generating', done:'status-done', error:'status-error' };
+    return map[status] || '';
+  }
+
+  async function renderTable() {
+    var apps = await sbGetAll();
+    var tbody = document.getElementById('tbody');
+    var empty = document.getElementById('empty-state');
+
+    // Sort by fecha desc
+    apps.sort(function(a,b) { return new Date(b.fecha) - new Date(a.fecha); });
+
+    tbody.innerHTML = '';
+    empty.style.display = apps.length ? 'none' : 'block';
+
+    apps.forEach(function(app) {
+      var tr = document.createElement('tr');
+      if (app.enviado) tr.classList.add('is-sent');
+
+      var statusClass = getStatusClass(app.status || 'done');
+      var statusLabel = getStatusLabel(app.status || 'done');
+
+      tr.innerHTML =
+        '<td><strong>' + esc(app.empresa || '—') + '</strong></td>' +
+        '<td class="portal">' + esc(app.portal || '—') + '</td>' +
+        '<td class="date">' + formatDate(app.fecha) + '</td>' +
+        '<td class="desc">' + esc(app.descripcion_oferta || app.oferta_texto.substring(0,200)) + '</td>' +
+        '<td>' +
+          '<span class="actions-cell">' +
+          (app.generated_cv_html ? '<button class="action-btn" onclick="app.openCV(' + app.id + ')">Ver CV</button>' : '') +
+          (app.carta_motivacion ? '<button class="action-btn" onclick="app.openLetter(' + app.id + ')">Ver carta</button>' : '') +
+          (app.url_oferta ? '<a href="' + escAttr(app.url_oferta) + '" target="_blank">Oferta ↗</a>' : '') +
+          '<button class="action-btn" onclick="app.redownloadCV(' + app.id + ')" title="Descargar HTML" style="opacity:.5;">⬇</button>' +
+          (app.status === 'error' ? '<button class="action-btn" onclick="app.retryApplication(' + app.id + ')" style="color:#e74c3c;">Reintentar</button>' : '') +
+          '</span>' +
+        '</td>' +
+        '<td class="tc"><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
+        '<td class="tc"><input type="checkbox" class="cve-sent" data-id="' + app.id + '" ' + (app.enviado?'checked':'') + '></td>' +
+        '<td class="tc"><button class="action-btn" onclick="app.deleteApplication(' + app.id + ')" style="opacity:.35;font-size:16px;" title="Eliminar">×</button></td>';
+
+      tbody.appendChild(tr);
+    });
+
+    // Checkbox events
+    tbody.querySelectorAll('.cve-sent').forEach(function(cb) {
+      cb.addEventListener('change', function() {
+        app.toggleSent(parseInt(this.dataset.id), this.checked);
+      });
+    });
+
+    updateStats(apps);
+  }
+
+  function updateStats(apps) {
+    var total = apps.length;
+    var pending = apps.filter(function(a){ return !a.enviado && (a.status === 'done' || a.status === 'pending'); }).length;
+    var sent = apps.filter(function(a){ return a.enviado; }).length;
+    document.getElementById('s-total').textContent = total;
+    document.getElementById('s-pending').textContent = pending;
+    document.getElementById('s-sent').textContent = sent;
+  }
+
+  /* ── Generate CV (full workflow) ──────────────────────────── */
+  var generating = false;
+  var abortCtrl = null;
+
+  var STEPS = [
+    { label: 'Detectando idioma', dot:true },
+    { label: 'Descargando oferta', dot:true },
+    { label: 'Preparando contexto', dot:true },
+    { label: 'Generando con IA', dot:true },
+    { label: 'Creando CV', dot:true },
+    { label: 'Guardando', dot:true }
+  ];
+
+  async function submitForm(e) {
+    e.preventDefault();
+    if (generating) return;
+    generating = true;
+
+    var ofertaRaw = document.getElementById('f-oferta').value.trim();
+    var urlOferta = document.getElementById('f-url').value.trim();
+    var portalInput = document.getElementById('f-portal').value.trim();
+    var extras = document.getElementById('f-extras').value.trim();
+
+    if (!ofertaRaw) return;
+
+    var btnGenerate = document.getElementById('btn-generate');
+    btnGenerate.disabled = true;
+
+    var stepsDiv = document.getElementById('form-progress');
+    var formDoneDiv = document.getElementById('form-done');
+    stepsDiv.style.display = 'block';
+    formDoneDiv.style.display = 'none';
+
+    try {
+      var profileData = getProfile();
+
+      // Step 0: URL + Portal detection
+      setStep(0);
+      var inputEsUrl = /^https?:\/\//i.test(ofertaRaw);
+      var urlOriginal = inputEsUrl ? ofertaRaw : urlOferta;
+      var portal = portalInput || (urlOriginal ? portalDesdeUrl(urlOriginal) : '');
+      if (!portal) portal = '—';
+
+      // Step 0-1: Detect language from pasted text
+      var ofertaTexto = ofertaRaw;
+      var lang;
+
+      if (inputEsUrl) {
+        setStep(1);
+        try {
+          var htmlContent = await fetchOfferPage(ofertaRaw);
+          ofertaTexto = htmlToText(htmlContent);
+          lang = detectOfferLanguage(ofertaTexto, htmlContent);
+        } catch(fetchErr) {
+          // If URL fetch fails, use pasted text
+          lang = detectOfferLanguage(ofertaRaw, '');
+        }
+      } else {
+        setStep(0);
+        lang = detectOfferLanguage(ofertaTexto, '');
+      }
+
+      // Step 2: Build prompts
+      setStep(2);
+      var profileText = buildProfileText(profileData);
+      var systemPrompt = buildSystemPrompt(profileText, lang);
+      var userMessage = 'IDIOMA DEL CV: ' + lang + '\n\nOFERTA DE TRABAJO:\n' + ofertaTexto +
+        (extras ? '\n\nINSTRUCCIONES ADICIONALES:\n' + extras : '') +
+        '\n\nAdapta el CV y redacta la carta de motivación para esta oferta.';
+
+      // Step 3: Call Gemini
+      setStep(3, 50);
+      var d = await callGemini(systemPrompt, userMessage);
+
+      // Generate description_for_offer (from Gemini or extract)
+      var descriptionEs = d.descripcion_oferta || '';
+
+      // Step 4: Generate CV HTML
+      setStep(4, 75);
+      var contact = { phone: profileData.phone, email: profileData.email, address: profileData.address, website: profileData.website };
+      var cvHtml = generateCVHTML(d, profileData.candidateName || 'Damian Nardini', '', contact);
+      var carta = d.carta_motivacion || '';
+
+      // Step 5: Save
+      setStep(5, 90);
+      await sbInsert( {
+        empresa: d.empresa_oferta || 'Empresa',
+        portal: portal,
+        url_oferta: urlOriginal || '',
+        fecha: new Date().toISOString(),
+        enviado: false,
+        oferta_texto: ofertaTexto,
+        idioma_detectado: lang,
+        gemini_response: d,
+        generated_cv_html: cvHtml,
+        carta_motivacion: carta,
+        descripcion_oferta: descriptionEs,
+        status: 'done'
+      });
+
+      // Show success
+      stepsDiv.style.display = 'none';
+      formDoneDiv.style.display = 'block';
+      document.getElementById('application-form').style.display = 'none';
+
+      // Update table
+      await renderTable();
+      showToast('¡CV generado exitosamente!');
+
+    } catch(err) {
+      console.error(err);
+      stepsDiv.style.display = 'none';
+      formDoneDiv.style.display = 'block';
+      formDoneDiv.innerHTML = '<div style="text-align:center;padding:20px;">' +
+        '<div style="font-size:48px;color:#e74c3c;margin-bottom:12px;">✕</div>' +
+        '<p style="font-size:16px;font-weight:700;color:var(--dark);">Error</p>' +
+        '<p style="color:var(--sub);font-size:13px;margin:8px 0;">' + esc(err.message) + '</p>' +
+        '<button class="btn-new btn-sm" onclick="app.closeFormModal()">Cerrar</button></div>';
+      showToast(err.message, true);
+    } finally {
+      generating = false;
+      btnGenerate.disabled = false;
+    }
+  }
+
+  function buildProfileText(p) {
+    var parts = [];
+    if (p.personal) parts.push('--- PERFIL PERSONAL ---\n' + p.personal);
+    if (p.tecnologias) parts.push('--- TECNOLOGÍAS ---\n' + p.tecnologias);
+    if (p.experiencia_raw) parts.push('--- EXPERIENCIA ---\n' + p.experiencia_raw);
+    if (p.formacion) parts.push('--- FORMACIÓN ---\n' + p.formacion);
+    if (p.idiomas_raw) parts.push('--- IDIOMAS ---\n' + p.idiomas_raw);
+    return parts.join('\n\n');
+  }
+
+  function setStep(index, progress) {
+    var container = document.getElementById('form-steps');
+    container.innerHTML = STEPS.map(function(s,i) {
+      var cls = i < index ? 'done' : i === index ? 'active' : '';
+      return '<span class="step ' + cls + '"><span class="step-dot"></span>' + s.label + '</span>';
+    }).join('');
+
+    var bar = document.getElementById('form-progress-bar');
+    if (progress) bar.style.width = progress + '%';
+
+    var text = document.getElementById('form-step-text');
+    if (text) text.textContent = STEPS[index].label;
+  }
+
+  function cancelGeneration() {
+    if (abortCtrl) { abortCtrl.abort(); }
+    generating = false;
+    document.getElementById('btn-generate').disabled = false;
+    document.getElementById('form-progress').style.display = 'none';
+    document.getElementById('form-done').style.display = 'none';
+    document.getElementById('application-form').style.display = 'block';
+  }
+
+  async function toggleSent(id, checked) {
+    var app = await sbGet( id);
+    app.enviado = checked;
+    await sbUpdate( app);
+    await renderTable();
+  }
+
+  async function deleteApplication(id) {
+    if (!confirm('¿Eliminar esta postulación y su CV?')) return;
+    await sbDelete( id);
+    await renderTable();
+    showToast('Eliminado');
+  }
+
+  async function retryApplication(id) {
+    var appData = await sbGet( id);
+    if (!appData) return;
+    appData.status = 'pending';
+    await sbUpdate( appData);
+    await renderTable();
+  }
+
+  /* ── CV Viewer ─────────────────────────────────────────────── */
+  function openCV(id) {
+    sbGet( id).then(function(a) {
+      if (!a || !a.generated_cv_html) return;
+      currentCVAppId = id;
+      document.getElementById('modal-cv-title').textContent = 'CV — ' + (a.empresa||'');
+      var iframe = document.getElementById('cv-iframe');
+      iframe.srcdoc = a.generated_cv_html;
+      document.getElementById('modal-cv').classList.add('open');
+    });
+  }
+
+  function closeCVModal() {
+    document.getElementById('modal-cv').classList.remove('open');
+    document.getElementById('cv-iframe').srcdoc = '';
+    currentCVAppId = null;
+  }
+
+  function downloadCV() {
+    sbGet( currentCVAppId).then(function(a) {
+      if (!a || !a.generated_cv_html) return;
+      var blob = new Blob([a.generated_cv_html], { type: 'text/html' });
+      var url = URL.createObjectURL(blob);
+      var anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'Damian Nardini CV - ' + (a.empresa||'empresa') + '.html';
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      URL.revokeObjectURL(url);
+      showToast('CV descargado');
+    });
+  }
+
+  function redownloadCV(id) {
+    sbGet( id).then(function(a) {
+      if (!a || !a.generated_cv_html) return;
+      var blob = new Blob([a.generated_cv_html], { type: 'text/html' });
+      var url = URL.createObjectURL(blob);
+      var anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'Damian Nardini CV - ' + (a.empresa||'empresa') + '.html';
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  /* ── CV Editor with Drag & Drop + Delete ──────────────────── */
+  var cvEditState = { active: false, dragSrc: null };
+
+  function toggleCVEdit() {
+    var iframe = document.getElementById('cv-iframe');
+    try {
+      var doc = iframe.contentWindow.document;
+
+      if (cvEditState.active) {
+        // Save
+        cvEditState.active = false;
+        var doc = iframe.contentWindow.document;
+        var editables = doc.querySelectorAll('[contenteditable="true"]');
+        editables.forEach(function(el) { el.contentEditable = 'false'; });
+        doc.querySelectorAll('[data-cve-ui]').forEach(function(el){ el.remove(); });
+        doc.querySelectorAll('.exp-list li, .tech-list li, .soft-skills-list li').forEach(function(li) {
+          li.draggable = false;
+          li.style.paddingRight = '';
+          li.style.borderTop = '';
+          li.style.borderBottom = '';
+          li.style.opacity = '';
+        });
+        var photoUploader = doc.getElementById('cv-photo-upload');
+        if (photoUploader) photoUploader.remove();
+
+        if (currentCVAppId) {
+          sbGet( currentCVAppId).then(function(a) {
+            a.generated_cv_html = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+            sbUpdate( a).then(function() { showToast('CV actualizado y guardado'); });
+          });
+        } else {
+          showToast('CV actualizado');
+        }
+        // Remove drag & drop listeners from lists
+        doc.querySelectorAll('.exp-list, .tech-list, .soft-skills-list').forEach(function(list) {
+          list.removeEventListener('dragstart', onCvDragStart);
+          list.removeEventListener('dragover', onCvDragOver);
+          list.removeEventListener('dragleave', onCvDragLeave);
+          list.removeEventListener('drop', onCvDrop);
+          list.removeEventListener('dragend', onCvDragEnd);
+        });
+      } else {
+        cvEditState.active = true;
+        var editables = doc.querySelectorAll('.role, #cv-about, .tech-list li, .soft-skills-list li, .lang-item strong, .lang-item span, .exp-title, .exp-years, .exp-subtitle, .exp-list li, .edu-title, .edu-desc');
+        editables.forEach(function(el) {
+          el.contentEditable = 'true';
+        });
+
+        // Add drag handles to list items
+        var lists = doc.querySelectorAll('.exp-list, .tech-list, .soft-skills-list');
+        lists.forEach(function(list) {
+          // Add upload button for photo
+          if (list.closest('.cv') || list.id === 'cv-exp' || list.id === 'cv-tech' || list.id === 'cv-soft') {
+            Array.from(list.children).forEach(function(li) {
+              addDragHandleToListItem(li, list);
+              addDeleteBtnToListItem(li, list);
+            });
+          }
+        });
+
+        // Add photo upload button to photo area
+        var photoContainer = doc.getElementById('photo-container');
+        if (photoContainer && !doc.getElementById('cv-photo-upload')) {
+          var imgWrap = photoContainer.querySelector('.photo-wrap');
+          if (imgWrap) {
+            var uploadBtn = doc.createElement('label');
+            uploadBtn.id = 'cv-photo-upload';
+            uploadBtn.style.cssText = 'position:absolute;top:8px;left:8px;z-index:10;background:rgba(0,0,0,0.7);color:#fff;padding:4px 10px;border-radius:4px;font-size:11px;cursor:pointer;font-family:"Source Sans 3",sans-serif;';
+            uploadBtn.textContent = '📷 Cambiar foto';
+            uploadBtn.title = 'Clic o arrastra una imagen';
+            var fileInput = doc.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.style.display = 'none';
+            fileInput.addEventListener('change', function(e) {
+              var file = e.target.files[0];
+              if (!file) return;
+              var reader = new FileReader();
+              reader.onload = function(ev) {
+                var img = imgWrap.querySelector('img');
+                if (img) { img.src = ev.target.result; }
+                else {
+                  imgWrap.innerHTML = '<img src="' + ev.target.result + '" alt="">';
+                }
+              };
+              reader.readAsDataURL(file);
+            });
+            uploadBtn.appendChild(fileInput);
+            photoContainer.style.position = 'relative';
+            photoContainer.appendChild(uploadBtn);
+          }
+        }
+
+        // Enable drag & drop on lists
+        doc.querySelectorAll('.exp-list, .tech-list, .soft-skills-list').forEach(function(list) {
+          list.addEventListener('dragstart', onCvDragStart);
+          list.addEventListener('dragover', onCvDragOver);
+          list.addEventListener('dragleave', onCvDragLeave);
+          list.addEventListener('drop', onCvDrop);
+          list.addEventListener('dragend', onCvDragEnd);
+        });
+
+        showToast('Modo edición activado. Arrastra items con ⠿, elimina con ×.');
+      }
+    } catch(e) {
+      showToast('No se pudo activar el editor: ' + e.message, true);
+    }
+  }
+
+  function addDragHandleToListItem(li, list) {
+    if (li.querySelector('.cv-drag')) return;
+    li.style.position = 'relative';
+    li.style.paddingRight = '40px';
+    li.draggable = false;
+    var handle = document.createElement('span');
+    handle.className = 'cv-drag';
+    handle.contentEditable = 'false';
+    handle.setAttribute('data-cve-ui','1');
+    handle.textContent = '⠿';
+    handle.style.cssText = 'position:absolute;right:22px;top:50%;transform:translateY(-50%);cursor:grab;color:#999;font-size:13px;user-select:none;padding:0 2px;';
+    handle.draggable = false;
+    handle.title = 'Arrastrar para reordenar';
+    // Activate drag on mousedown on handle
+    handle.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      li.draggable = true;
+      e.stopPropagation();
+    });
+    li.insertBefore(handle, li.firstChild);
+  }
+
+  function addDeleteBtnToListItem(li, list) {
+    if (li.querySelector('.cv-del')) return;
+    var del = document.createElement('button');
+    del.className = 'cv-del';
+    del.contentEditable = 'false';
+    del.setAttribute('data-cve-ui','1');
+    del.textContent = '×';
+    del.style.cssText = 'position:absolute;right:4px;top:50%;transform:translateY(-50%);cursor:pointer;color:#c0392b;font-size:14px;font-weight:bold;background:none;border:none;padding:0 2px;line-height:1;';
+    del.title = 'Eliminar';
+    li.appendChild(del);
+  }
+
+  function onCvDragStart(e) {
+    var li = e.target.closest('.exp-list li, .tech-list li, .soft-skills-list li');
+    if (!li || !li.draggable) return;
+    e.dataTransfer.effectAllowed = 'move';
+    cvEditState.dragSrc = li;
+    li.style.opacity = '0.35';
+  }
+
+  function onCvDragOver(e) {
+    var li = e.target.closest('.exp-list li, .tech-list li, .soft-skills-list li');
+    if (!li || li === cvEditState.dragSrc) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    var rect = li.getBoundingClientRect();
+    li.style.borderTop = e.clientY < rect.top + rect.height / 2 ? '2px solid #3498db' : '';
+    li.style.borderBottom = e.clientY >= rect.top + rect.height / 2 ? '2px solid #3498db' : '';
+  }
+
+  function onCvDragLeave(e) {
+    var li = e.target.closest('.exp-list li, .tech-list li, .soft-skills-list li');
+    if (li) { li.style.borderTop = ''; li.style.borderBottom = ''; }
+  }
+
+  function onCvDrop(e) {
+    var li = e.target.closest('.exp-list li, .tech-list li, .soft-skills-list li');
+    var src = cvEditState.dragSrc;
+    if (!li || !src || li === src) return;
+    e.preventDefault();
+    var rect = li.getBoundingClientRect();
+    if (e.clientY < rect.top + rect.height / 2) {
+      li.parentNode.insertBefore(src, li);
+    } else {
+      li.parentNode.insertBefore(src, li.nextSibling);
+    }
+  }
+
+  function onCvDragEnd() {
+    var doc = document.getElementById('cv-iframe').contentWindow.document;
+    doc.querySelectorAll('.exp-list li, .tech-list li, .soft-skills-list li').forEach(function(li) {
+      li.style.opacity = '';
+      li.style.borderTop = '';
+      li.style.borderBottom = '';
+      li.draggable = false;
+    });
+    cvEditState.dragSrc = null;
+  }
+
+  /* ── Cover Letter Modal ────────────────────────────────────── */
+  function openLetter(id) {
+    sbGet( id).then(function(a) {
+      if (!a) return;
+      document.getElementById('modal-letter-title').textContent = 'Carta de motivación — ' + (a.empresa||'');
+      document.getElementById('modal-letter-content').textContent = a.carta_motivacion || 'Sin contenido.';
+      document.getElementById('modal-letter').classList.add('open');
+    });
+  }
+
+  function closeLetterModal() {
+    document.getElementById('modal-letter').classList.remove('open');
+  }
+
+  /* ── Application Form Modal ────────────────────────────────── */
+  function openFormModal() {
+    document.getElementById('form-progress').style.display = 'none';
+    document.getElementById('form-done').style.display = 'none';
+    document.getElementById('application-form').style.display = 'block';
+    document.getElementById('application-form').reset();
+    document.getElementById('modal-form').classList.add('open');
+  }
+
+  function closeFormModal() {
+    document.getElementById('modal-form').classList.remove('open');
+  }
+
+  /* ── Settings Modal ────────────────────────────────────────── */
+  function openSettings() {
+    var key = getApiKey();
+    var statusEl = document.getElementById('key-status');
+    statusEl.className = 'key-status ' + (key ? 'has-key' : 'no-key');
+    statusEl.textContent = key ? 'API key configurada ✓' : '⚠ No hay API key configurada';
+
+    document.getElementById('s-api-key').value = key;
+
+    var profileP = localStorage.getItem('cv_photo_src') || '';
+    document.getElementById('s-photo').value = profileP;
+
+    // Supabase
+    var sbUrl = getSbUrl();
+    var sbKey = getSbKey();
+    document.getElementById('s-sb-url').value = sbUrl;
+    document.getElementById('s-sb-key').value = sbKey;
+    var sbStatusEl = document.getElementById('sb-status');
+    sbStatusEl.className = 'key-status ' + (isSbConfigured() ? 'has-key' : 'no-key');
+    sbStatusEl.textContent = isSbConfigured() ? 'Supabase configurado ✓' : '⚠ No configurado';
+
+    // Contact data
+    var p = getProfile();
+    document.getElementById('s-name').value = p.candidateName || 'Damian Nardini';
+    document.getElementById('s-phone').value = p.phone || '+34 717 719 387';
+    document.getElementById('s-email').value = p.email || 'damiannardini@gmail.com';
+    document.getElementById('s-address').value = p.address || '08018, Barcelona';
+    document.getElementById('s-website').value = p.website || 'www.damiannardini.com';
+
+    document.getElementById('modal-settings').classList.add('open');
+  }
+
+  function closeSettings() {
+    document.getElementById('modal-settings').classList.remove('open');
+  }
+
+  function saveApiKey() {
+    var key = document.getElementById('s-api-key').value.trim();
+    if (key) {
+      localStorage.setItem('gemini_api_key', key);
+      showToast('API key guardada');
+    } else {
+      localStorage.removeItem('gemini_api_key');
+      showToast('API key eliminada');
+    }
+    openSettings(); // refresh
+  }
+
+  function toggleKeyVisibility() {
+    var inp = document.getElementById('s-api-key');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  async function saveProfileData() {
+    var profileData = getProfile();
+    var candidateName = document.getElementById('s-name').value.trim();
+    var photoSrc = document.getElementById('s-photo').value.trim();
+    var phone = document.getElementById('s-phone').value.trim();
+    var email = document.getElementById('s-email').value.trim();
+    var address = document.getElementById('s-address').value.trim();
+    var website = document.getElementById('s-website').value.trim();
+    profileData.candidateName = candidateName || 'Damian Nardini';
+    profileData.photoSrc = photoSrc;
+    profileData.phone = phone || '+34 717 719 387';
+    profileData.email = email || 'damiannardini@gmail.com';
+    profileData.address = address || '08018, Barcelona';
+    profileData.website = website || 'www.damiannardini.com';
+    localStorage.setItem('cv_profile', JSON.stringify(profileData));
+    localStorage.setItem('cv_photo_src', photoSrc);
+    showToast('Perfil actualizado');
+  }
+
+  function saveSupabaseConfig() {
+    var url = document.getElementById('s-sb-url').value.trim();
+    var key = document.getElementById('s-sb-key').value.trim();
+    if (!url || !key) {
+      document.getElementById('sb-status').className = 'key-status no-key';
+      document.getElementById('sb-status').textContent = 'Completa ambos campos';
+      return;
+    }
+    localStorage.setItem('sb_url', url);
+    localStorage.setItem('sb_key', key);
+    sbInitialized = false;
+    initSupabase().then(function(ok) {
+      document.getElementById('sb-status').className = 'key-status ' + (ok ? 'has-key' : 'no-key');
+      document.getElementById('sb-status').textContent = ok ? 'Conectado ✓' : 'Error de conexión';
+    });
+  }
+
+  async function testSupabaseConnection() {
+    var el = document.getElementById('sb-status');
+    el.className = 'key-status';
+    el.textContent = 'Probando...';
+    var ok = await initSupabase();
+    el.className = 'key-status ' + (ok ? 'has-key' : 'no-key');
+    el.textContent = ok ? 'Conexión exitosa ✓' : 'Error de conexión';
+  }
+
+  async function clearAllData() {
+    if (!confirm('¿Borrar TODAS las postulaciones y datos almacenados? Esta acción no se puede deshacer.')) return;
+    var apps = await sbGetAll();
+    for (var i=0;i<apps.length;i++) { await sbDelete( apps[i].id); }
+    await renderTable();
+    showToast('Datos borrados');
+  }
+
+  /* ── Sort table ────────────────────────────────────────────── */
+  var sortField = 'fecha';
+  var sortAsc = false;
+
+  function sortBy(field) {
+    if (sortField === field) { sortAsc = !sortAsc; }
+    else { sortField = field; sortAsc = false; }
+
+    // This will be applied on next render - for now just re-sort and re-render
+    sbGetAll().then(function(apps) {
+      apps.sort(function(a,b) {
+        var va, vb;
+        if (field === 'fecha') { va = new Date(a.fecha).getTime(); vb = new Date(b.fecha).getTime(); }
+        else if (field === 'empresa') { va = (a.empresa||'').toLowerCase(); vb = (b.empresa||'').toLowerCase(); }
+        else { va = a[field]||''; vb = b[field]||''; }
+        if (va < vb) return sortAsc ? -1 : 1;
+        if (va > vb) return sortAsc ? 1 : -1;
+        return 0;
+      });
+
+      var tbody = document.getElementById('tbody');
+      tbody.innerHTML = '';
+
+      apps.forEach(function(a) {
+        var tr = document.createElement('tr');
+        if (a.enviado) tr.classList.add('is-sent');
+        var statusClass = getStatusClass(a.status||'done');
+        var statusLabel = getStatusLabel(a.status||'done');
+
+        tr.innerHTML =
+          '<td><strong>' + esc(a.empresa||'—') + '</strong></td>' +
+          '<td class="portal">' + esc(a.portal||'—') + '</td>' +
+          '<td class="date">' + formatDate(a.fecha) + '</td>' +
+          '<td class="desc">' + esc(a.descripcion_oferta||a.oferta_texto.substring(0,200)) + '</td>' +
+          '<td>' +
+            '<span class="actions-cell">' +
+            (a.generated_cv_html ? '<button class="action-btn" onclick="app.openCV('+a.id+')">Ver CV</button>' : '') +
+            (a.carta_motivacion ? '<button class="action-btn" onclick="app.openLetter('+a.id+')">Ver carta</button>' : '') +
+            (a.url_oferta ? '<a href="'+escAttr(a.url_oferta)+'" target="_blank">Oferta ↗</a>' : '') +
+            '<button class="action-btn" onclick="app.redownloadCV('+a.id+')">⬇</button>' +
+            '</span>' +
+          '</td>' +
+          '<td class="tc"><span class="status-badge '+statusClass+'">'+statusLabel+'</span></td>' +
+          '<td class="tc"><input type="checkbox" class="cve-sent" data-id="'+a.id+'" '+(a.enviado?'checked':'')+'></td>' +
+          '<td class="tc"><button class="action-btn" onclick="app.deleteApplication('+a.id+')" style="opacity:.35;font-size:16px;" title="Eliminar">×</button></td>';
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('.cve-sent').forEach(function(cb) {
+        cb.addEventListener('change', function() {
+          app.toggleSent(parseInt(this.dataset.id), this.checked);
+        });
+      });
+      updateStats(apps);
+    });
+  }
+
+  /* ── Toast Notification ────────────────────────────────────── */
+  function showToast(msg, isError) {
+    var old = document.querySelector('.toast');
+    if (old) old.remove();
+
+    var t = document.createElement('div');
+    t.className = 'toast' + (isError ? ' error' : '');
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function() { t.style.opacity = '0'; setTimeout(function(){ t.remove(); }, 300); }, 3000);
+  }
+
+  /* ── Keyboard shortcuts ─────────────────────────────────────── */
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeLetterModal();
+      closeFormModal();
+      closeCVModal();
+      closeSettings();
+    }
+  });
+
+  /* ── Close modals on overlay click ─────────────────────────── */
+  ['modal-letter','modal-form','modal-cv','modal-settings'].forEach(function(id) {
+    document.getElementById(id).addEventListener('click', function(e) {
+      if (e.target === this) {
+        if (id === 'modal-letter') closeLetterModal();
+        if (id === 'modal-form') closeFormModal();
+        if (id === 'modal-cv') closeCVModal();
+        if (id === 'modal-settings') closeSettings();
+      }
+    });
+  });
+
+  /* ── Init ──────────────────────────────────────────────────── */
+  async function init() {
+    try {
+      getProfile(); // seeds defaults if needed
+      await renderTable();
+    } catch(err) {
+      console.error('Init error:', err);
+      showToast('Error al inicializar la base de datos: ' + err.message, true);
+    }
+  }
+
+  // Public API
+  return {
+    init: init,
+    submitForm: submitForm,
+    closeFormModal: closeFormModal,
+    openFormModal: openFormModal,
+    openCV: openCV,
+    closeCVModal: closeCVModal,
+    openLetter: openLetter,
+    closeLetterModal: closeLetterModal,
+    downloadCV: downloadCV,
+    redownloadCV: redownloadCV,
+    toggleCVEdit: toggleCVEdit,
+    toggleSent: toggleSent,
+    deleteApplication: deleteApplication,
+    openSettings: openSettings,
+    closeSettings: closeSettings,
+    saveApiKey: saveApiKey,
+    toggleKeyVisibility: toggleKeyVisibility,
+    saveProfileData: saveProfileData,
+    saveSupabaseConfig: saveSupabaseConfig,
+    testSupabaseConnection: testSupabaseConnection,
+    clearAllData: clearAllData,
+    sortBy: sortBy,
+    cancelGeneration: cancelGeneration,
+    retryApplication: retryApplication
+  };
+})();
+
+/* ── Boot ──────────────────────────────────────────────────────── */
+document.getElementById('btn-new').addEventListener('click', app.openFormModal);
+document.addEventListener('DOMContentLoaded', app.init);
+if (document.readyState !== 'loading') { app.init(); }
+
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+Desenvolupament Frontend
+( +10 anys)
+Suntransfers, Beezy, Multiplica - Barcelona, Globant - Argentina
+
+Desenvolupament d'interfícies web amb HTML5, CSS3 i JavaScript
+Arquitectura CSS escalable (BEMIT, ITCSS)
+Creació de components reutilitzables
+Organització del codi frontend en projectes grans
+Optimització del rendiment i dels temps de càrrega
+Integració amb APIs i serveis backend
+Configuració d'entorns amb Webpack
+Ús de llibreries i frameworks (React.js, typescript, Vue.js, storybook)
+
+
+Arquitecte CSS
+( +6 anys)
+Consistència visual, escalabilitat i mantenibilitat del codi.
+
+Definició de sistemes de disseny i estructures CSS
+Arquitectura CSS escalable (BEMIT, ITCSS)
+Creació de layouts complexos i sistemes modulars
+Desenvolupament de plantilles (Handlebars, HTML estructurat)
+Maquetació d'emails responsius
+Control de qualitat visual i coherència UI
+
+
+Automatització i fluxos amb IA
+( +2 anys)
+Automatització de tasques repetitives i millora de l'eficiència.
+
+Automatització de processos amb n8n
+Integració d'APIs (WhatsApp, Google Workspace, etc.)
+Disseny de fluxos automatitzats per reduir tasques manuals
+Autoallotjament d'eines amb Docker
+Integració de models LLM en entorns locals
+Desenvolupament d'interfícies per a la gestió d'automatitzacions
+Manteniment i depuració de fluxos en producció

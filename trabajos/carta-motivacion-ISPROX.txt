@@ -1,0 +1,12 @@
+Estimados/as responsables de contratación de ISPROX,
+
+Me dirijo a ustedes con gran entusiasmo para expresar mi interés en la posición de Sr. Frontend Developer (React + Next.js) que han publicado. Mi trayectoria se alinea perfectamente con los requisitos, aportando sólida experiencia en la creación de interfaces web modernas y escalables, con dominio profundo de React, Next.js y TypeScript.
+
+He demostrado capacidad para transformar diseños complejos en código funcional y optimizado, priorizando arquitectura frontend, mantenibilidad y rendimiento. Mi experiencia incluye integración de APIs REST, uso de Redux Toolkit y aplicación de buenas prácticas de desarrollo para asegurar calidad y eficiencia. He participado activamente en la optimización de procesos, identificando ineficiencias y proponiendo soluciones que mejoran flujos de trabajo, como la conversión de diseños de Figma a componentes reutilizables.
+
+Valoro la oportunidad de unirme a un proyecto en el sector Retail, donde mi pensamiento analítico y orientación a la mejora continua pueden generar un impacto significativo. Estoy familiarizado con entornos ágiles y poseo fuerte capacidad de aprendizaje autónomo, adaptándome rápidamente a nuevos desafíos y tecnologías. La modalidad híbrida y la posibilidad de evolucionar en un equipo que valora los nuevos retos me atraen especialmente.
+
+Agradezco su tiempo y consideración. Adjunto mi CV y quedo a su disposición para una entrevista donde pueda detallar cómo mis habilidades y experiencia contribuirán al éxito de ISPROX.
+
+Atentamente,
+Damian Nardini

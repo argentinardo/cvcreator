@@ -1,0 +1,10 @@
+Estimado equipo de UST,
+
+Me dirijo a ustedes con gran entusiasmo para expresar mi profundo interés en la posición de Ingeniero/a de Prompts Junior, tal como se anuncia en Tecnoempleo.com. Mi trayectoria como desarrollador frontend me ha proporcionado una base técnica sólida y, más importante aún, ha cultivado en mí una mentalidad analítica y estructurada, junto con un interés creciente y práctico en la Inteligencia Artificial y los Large Language Models (LLMs). Esta oportunidad representa el giro profesional que busco, alineándose perfectamente con mi deseo de especializarme en la optimización de la interacción con sistemas generativos.
+
+Mi experiencia en la traducción de diseños complejos a código preciso y en la identificación de ineficiencias en los flujos de trabajo ha desarrollado mi capacidad para redactar instrucciones claras y estructuradas, una habilidad fundamental para la ingeniería de prompts. He explorado activamente la automatización de procesos con herramientas como n8n y he experimentado con la implementación de modelos LLM, lo que me ha permitido comprender los conceptos de Prompt Engineering, tokens y contexto. Mi enfoque en la mejora continua y mi capacidad de aprendizaje autónomo me preparan para adaptarme rápidamente a las particularidades de HELIX y a las necesidades de su cliente bancario.
+
+Estoy convencido de que mi atención al detalle, mi pensamiento crítico y mi compromiso con la calidad serán activos valiosos para UST. Me entusiasma la posibilidad de contribuir a proyectos innovadores, aplicando mi curiosidad intelectual y mi deseo de evolucionar en el ámbito de la IA. Agradezco sinceramente su tiempo y consideración, y espero tener la oportunidad de discutir cómo mis habilidades y mi pasión pueden beneficiar a su equipo.
+
+Atentamente,
+Damian Nardini

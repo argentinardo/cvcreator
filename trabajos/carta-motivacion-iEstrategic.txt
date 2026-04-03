@@ -1,0 +1,12 @@
+Estimados/as responsables de contratación de iEstrategic,
+
+Me dirijo a ustedes con gran entusiasmo tras conocer su oferta para un/a Programador/a Web HTML/CSS/Javascript. La oportunidad de unirme a una agencia de marketing digital con enfoque en soluciones SaaS, trabajando en un entorno 100% remoto y con proyectos diversos, se alinea perfectamente con mis aspiraciones profesionales y mi perfil técnico.
+
+A lo largo de mi trayectoria como desarrollador frontend, he cultivado una sólida experiencia en la creación de interfaces web robustas y eficientes. Domino HTML5, CSS3 y JavaScript avanzado, y cuento con práctica en la integración de datos mediante Ajax y JSON para asegurar una comunicación fluida con el backend. Mi enfoque no se limita a la implementación, sino que se extiende a la optimización de la experiencia de usuario, prestando especial atención a los principios de UI/UX y usabilidad para garantizar productos intuitivos y accesibles.
+
+Mi experiencia incluye la traducción precisa de diseños complejos a código funcional, trabajando con sistemas de componentes para asegurar la consistencia visual y la escalabilidad. Además, poseo una marcada orientación a la mejora continua y un pensamiento analítico que me permite identificar ineficiencias y proponer soluciones prácticas, lo cual considero fundamental para el desarrollo profesional en proyectos dinámicos como los que ofrece iEstrategic. Estoy acostumbrado a colaborar en equipos multidisciplinares y adaptarme a diferentes contextos tecnológicos.
+
+Agradezco su tiempo y consideración. Adjunto mi currículum vitae para su revisión y quedo a su disposición para una entrevista donde pueda profundizar en cómo mis habilidades y mi pasión por el desarrollo web pueden contribuir al éxito de iEstrategic. Espero tener la oportunidad de formar parte de su equipo.
+
+Atentamente,
+Damian Nardini

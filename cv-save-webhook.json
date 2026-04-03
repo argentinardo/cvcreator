@@ -1,0 +1,57 @@
+{
+  "name": "CV Save Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cv-save",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "cs-001",
+      "name": "Recibir CV",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "cv-save-001"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nconst path = require('path');\n\nconst body     = $input.first().json.body || $input.first().json;\nconst filename = (body.filename || '').trim();\nconst html     = body.html || '';\n\n// Validar: solo permite archivos .html en d:/repos/n8n/trabajos/ sin path traversal\nif (!filename || filename.includes('..') || filename.includes('/') || filename.includes('\\\\') || !filename.endsWith('.html')) {\n  return [{ json: { success: false, error: 'Nombre de archivo inválido' } }];\n}\n\nconst outPath = path.join('d:\\\\repos\\\\n8n\\\\trabajos', filename);\nfs.writeFileSync(outPath, html, 'utf8');\n\nreturn [{ json: { success: true, filename, saved: outPath } }];"
+      },
+      "id": "cs-002",
+      "name": "Guardar archivo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              { "name": "Access-Control-Allow-Origin",  "value": "*" },
+              { "name": "Access-Control-Allow-Headers", "value": "Content-Type" },
+              { "name": "Access-Control-Allow-Methods", "value": "POST, OPTIONS" }
+            ]
+          }
+        }
+      },
+      "id": "cs-003",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [720, 300]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recibir CV":      { "main": [[{ "node": "Guardar archivo", "type": "main", "index": 0 }]] },
+    "Guardar archivo": { "main": [[{ "node": "Responder",       "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

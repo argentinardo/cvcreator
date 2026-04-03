@@ -1,0 +1,12 @@
+Estimado equipo de Baoss,
+
+Me dirijo a ustedes con gran entusiasmo tras conocer su oferta para un/a Desarrollador/a Front-End (React / Next.js). Mi perfil profesional, sólidamente enfocado en tecnologías modernas como React y Next.js, se alinea perfectamente con la búsqueda de un talento capaz de impulsar la evolución de aplicaciones y optimizar procesos empresariales en un entorno híbrido y colaborativo.
+
+Mi experiencia abarca el desarrollo de Single Page Applications (SPA) complejas y la creación de componentes reutilizables, traduciendo diseños de Figma a código con precisión y eficiencia. Domino la integración de APIs y la optimización del rendimiento, habilidades clave para asegurar la eficacia y fluidez de las soluciones que buscan implementar. Además, mi conocimiento en TypeScript y el uso de herramientas de testing como Jest garantizan la robustez y calidad del código.
+
+Lo que me distingue es mi capacidad para ir más allá de la implementación. Poseo un pensamiento analítico y una orientación a la mejora continua que me permiten detectar ineficiencias en los flujos de trabajo y proponer soluciones innovadoras. Mi interés en la arquitectura frontend y mi enfoque en la optimización de procesos me permiten contribuir activamente en el diseño técnico de soluciones, asegurando que estas cumplan con los más altos estándares de eficiencia y escalabilidad.
+
+Estoy convencido de que mi perfil técnico y mi mentalidad proactiva encajarán a la perfección en su entorno tecnológico moderno y colaborativo. Agradezco su tiempo y consideración, y espero tener la oportunidad de conversar con ustedes para explorar cómo puedo contribuir al éxito de Baoss.
+
+Atentamente,
+Damian Nardini

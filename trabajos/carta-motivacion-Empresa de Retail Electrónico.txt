@@ -1,0 +1,14 @@
+Estimado equipo de contratación,
+
+Me dirijo a ustedes con gran entusiasmo tras conocer su oferta para un Desarrollador Frontend React con experiencia en LLM. La oportunidad de contribuir al desarrollo de soluciones de chat y voicebot para una empresa líder en retail electrónico, utilizando React y los últimos estándares de TypeScript, se alinea perfectamente con mi trayectoria y mis intereses profesionales.
+
+Mi experiencia se centra en la construcción de Single Page Applications (SPAs) robustas y escalables, con un fuerte énfasis en la calidad del código y la optimización de la experiencia de usuario. He trabajado en la traducción precisa de diseños a componentes reutilizables y en la optimización de procesos de desarrollo, lo que me permite abordar la creación de interfaces complejas con una mentalidad orientada a la eficiencia y la mejora continua.
+
+Lo que más me atrae de esta posición es la integración con Large Language Models (LLM). Mi curiosidad intelectual me ha llevado a explorar activamente este campo, incluyendo la integración de modelos de IA en entornos de automatización y el estudio de frameworks como LangChain. Estoy ansioso por aplicar este conocimiento y mi pensamiento estructurado para innovar con RAG, Agentic AI y Multi modal AI, contribuyendo al éxito de sus soluciones de IA generativa.
+
+Valoro profundamente el trabajo en equipos ágiles y la responsabilidad sobre el ciclo de vida completo de las aplicaciones, desde la definición de requisitos hasta el mantenimiento en infraestructura cloud, donde mi experiencia con Docker me permite entender el panorama completo. Estoy convencido de que mi perfil, que combina una sólida base técnica con una pasión por la IA y la mejora de sistemas, puede aportar un valor significativo a su equipo.
+
+Agradezco su tiempo y consideración. Adjunto mi CV para su revisión y quedo a su disposición para una entrevista.
+
+Atentamente,
+Damian Nardini

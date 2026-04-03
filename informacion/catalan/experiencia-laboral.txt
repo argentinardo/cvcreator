@@ -1,0 +1,44 @@
+Globant – Rosario, Argentina
+Front-End / Presentation Layout Developer
+2012 - 2014
+Vaig treballar per a clients de renom com BlackBerry, EMC, Mastercard i Mercedes-Benz.
+Responsable de la maquetació en HTML5/CSS3 i desenvolupament en JS.
+Ús de frameworks (Bootstrap, Foundation), preprocessadors (Sass, Less) i llibreries JavaScript (jQuery).
+
+
+Beezy – Barcelona, Espanya
+Front-End Developer
+2016 - 2017
+A càrrec de la maquetació del lloc, incloent desenvolupament en HTML/CSS.
+Ús de tecnologies com Sass, Handlebars, Webpack, Git, JSON i maquetació per a correus en tot tipus de dispositius.
+
+GPS – Parc Tecnològic de Nou Barris, Barcelona
+Front-End Developer
+2018 - 2019
+Desenvolupament front-end d'aplicacions amb Vuetify i creació de components en Vue.js.
+Configuració de Webpack i disseny visual de components i noves seccions
+
+Suntransfers – Barcelona, Espanya
+Front-End / Css Architect
+2020
+Responsable de l'àrea de maquetació del lloc, implementant arquitectura BEMIT (BEM + ITCSS).
+Ús de Git/GitHub, JavaScript, CSS (Less, Sass) i metodologies àgils (Scrum, Jira, Slack).
+
+MULTIPLICA – Barcelona, Espanya
+Front-End Developer
+2020 - 2025
+Vaig dissenyar i mantenir interfícies d'usuari atractives i funcionals per a clients com Aedas, Occident i Balearia.
+Vaig optimitzar el rendiment d'aplicacions web, assegurant temps de càrrega ràpids i navegació fluida.
+Vaig integrar serveis i APIs juntament amb dissenyadors i desenvolupadors back-end, implementant solucions tecnològiques innovadores.
+Vaig aplicar metodologies àgils per garantir el lliurament eficient de projectes d'alt impacte.
+
+Emprenedoria Freelance – Barcelona, Espanya
+Automation Engineer - Front End Dev
+2025 - actualitat
+Implementació d'automatitzacions empresarials amb n8n.
+Autoallotjament de n8n amb Docker i LLMs en local
+Integració de WhatsApp per a fluxos d'atenció i gestió interna.
+Automatització de processos amb Google Workspace
+Fluxos orientats a la reducció de tasques manuals i optimització.
+Manteniment, millora i depuració de fluxos en producció.
+Desenvolupament d'interfícies web intuïtives per a l'administració de fluxos

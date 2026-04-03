@@ -1,0 +1,15 @@
+Estimados/as responsables de contratación de Aubay Spain,
+
+Me dirijo a ustedes con gran entusiasmo tras conocer su búsqueda de un Desarrollador TypeScript/JavaScript para participar en el diseño y desarrollo de agentes conversacionales en tiempo real. Mi perfil, centrado en la arquitectura frontend moderna, el desarrollo basado en componentes y la optimización de sistemas, se alinea perfectamente con los requerimientos de esta posición.
+
+Cuento con una sólida experiencia en la construcción de interfaces interactivas con React y TypeScript, aplicando un enfoque declarativo y modular que facilita la creación de componentes reutilizables y escalables. He trabajado en la traducción de diseños complejos a código funcional, siempre con una mentalidad orientada a la eficiencia y la mejora continua. Mi experiencia en la optimización de rendimiento y la gestión de estados es directamente aplicable a la necesidad de flujos de baja latencia y sistemas en tiempo real que demanda este rol.
+
+Además, mi interés en la arquitectura de software y los patrones como BFF, junto con mi capacidad para identificar y resolver ineficiencias, me permite contribuir activamente en la supervisión de la fiabilidad y el rendimiento de los sistemas. La oportunidad de colaborar en la evolución de un framework de agente y participar en decisiones arquitectónicas es particularmente atractiva, ya que valoro el pensamiento crítico y la búsqueda de soluciones robustas.
+
+La perspectiva de trabajar en un proyecto estable, 100% remoto y con un enfoque en tecnologías de vanguardia como la IA aplicada a agentes conversacionales, resuena profundamente con mis aspiraciones profesionales y mi constante aprendizaje autónomo. Estoy convencido de que mi combinación de habilidades técnicas y mi mentalidad analítica serían un activo valioso para su equipo.
+
+Agradezco su tiempo y consideración. Adjunto mi CV para su revisión y quedo a su disposición para una entrevista.
+
+Atentamente,
+
+Damian Nardini

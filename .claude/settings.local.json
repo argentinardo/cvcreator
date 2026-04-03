@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx:*)",
+      "Bash(start:*)",
+      "Bash(dir \"d:\\\\repos\\\\n8nOpenclaudeCV\\\\scripts\")",
+      "Bash(dir \"d:\\\\repos\\\\n8nOpenclaudeCV\\\\trabajos\")",
+      "Bash(dir \"d:\\\\repos\\\\n8nOpenclaudeCV\\\\informacion\")",
+      "Bash(dir \"d:\\\\repos\\\\cv-personalizer-react\\\\src\" /b /s)",
+      "Bash(npm run:*)",
+      "Bash(iconv -f utf-8 -t utf-8 -c src/utils/language.ts)",
+      "Bash(sed:*)",
+      "WebFetch(domain:localhost)",
+      "Bash(curl -s http://localhost:3002)"
+    ]
+  }
+}

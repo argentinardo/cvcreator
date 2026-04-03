@@ -1,0 +1,44 @@
+Globant – Rosario, Argentina
+Front-End / Presentation Layout Developer
+2012 - 2014
+Worked for major clients such as BlackBerry, EMC, Mastercard, and Mercedes-Benz.
+Responsible for HTML5/CSS3 markup and JS development.
+Used frameworks (Bootstrap, Foundation), preprocessors (Sass, Less), and JavaScript libraries (jQuery).
+
+
+Beezy – Barcelona, Spain
+Front-End Developer
+2016 - 2017
+Led site markup, including HTML/CSS development.
+Worked with Sass, Handlebars, Webpack, Git, JSON, and email markup across devices.
+
+GPS – Parc Tecnològic de Nou Barris, Barcelona
+Front-End Developer
+2018 - 2019
+Front-end development of applications with Vuetify and Vue.js components.
+Webpack configuration and visual design of components and new sections
+
+Suntransfers – Barcelona, Spain
+Front-End / CSS Architect
+2020
+Led the site markup area, implementing BEMIT architecture (BEM + ITCSS).
+Used Git/GitHub, JavaScript, CSS (Less, Sass), and agile practices (Scrum, Jira, Slack).
+
+MULTIPLICA – Barcelona, Spain
+Front-End Developer
+2020 - 2025
+Designed and maintained attractive, functional user interfaces for clients such as Aedas, Occident, and Balearia.
+Optimized web application performance for fast load times and smooth navigation.
+Integrated services and APIs with designers and back-end developers, delivering innovative technical solutions.
+Applied agile methodologies to deliver high-impact projects efficiently.
+
+Freelance – Barcelona, Spain
+Automation Engineer - Front End Dev
+2025 – present
+Implementation of business automations using n8n.
+Self-hosted n8n with Docker and local LLMs
+WhatsApp integration for support and internal management flows.
+Process automation using Google Workspace
+Flows focused on reducing manual tasks and optimization.
+Maintenance, improvement, and debugging of production flows.
+Development of intuitive web interfaces for flow administration

@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Tracker — Damian Nardini</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700;800&family=Source+Sans+3:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --dark: #1a1a2e;
+      --accent: #c0392b;
+      --accent-h: #a93226;
+      --light: #f4f4ee;
+      --border: #e5e5df;
+      --text: #2c2c3a;
+      --sub: #7a7a8a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--light);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Top bar ──────────────────────────────────────────────── */
+    .topbar {
+      background: var(--dark);
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, .35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand-webs{
+      display: flex;
+      list-style: none;
+      gap: 8px;
+      li a {
+        text-decoration: none;
+        padding: 5px 10px;
+        background: var(--sub);
+        color: var(--text);
+        border-radius: 6px;
+        font-weight: normal;
+        &:hover {
+          color: var(--light);
+        }
+      }
+    }
+
+    .brand-name {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .brand-sep {
+      color: rgba(255, 255, 255, .2);
+      font-size: 16px;
+    }
+
+    .brand-sub {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 400;
+      font-size: 11px;
+      color: rgba(255, 255, 255, .45);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .btn-new {
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 22px;
+      border-radius: 6px;
+      font-family: 'Raleway', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      letter-spacing: .5px;
+      transition: background .15s;
+      white-space: nowrap;
+    }
+
+    .btn-new:hover {
+      background: var(--accent-h);
+    }
+
+    /* ── Stats ────────────────────────────────────────────────── */
+    .stats {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 40px;
+      display: flex;
+      gap: 40px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-val {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 800;
+      font-size: 26px;
+      line-height: 1;
+      color: var(--dark);
+    }
+
+    .stat-val.red {
+      color: var(--accent);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--sub);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    /* ── Main ─────────────────────────────────────────────────── */
+    main {
+      padding: 32px 40px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sec-title {
+      font-family: 'Raleway', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--sub);
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 18px rgba(0, 0, 0, .07);
+      overflow: hidden;
+    }
+
+    /* ── Table ────────────────────────────────────────────────── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: var(--dark);
+      color: rgba(255, 255, 255, .65);
+      padding: 12px 16px;
+      text-align: left;
+      font-family: 'Raleway', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .1s;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f9f9f4;
+    }
+
+    td {
+      padding: 12px 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      vertical-align: middle;
+    }
+
+    td.portal {
+      font-size: 12px;
+      color: var(--sub);
+      white-space: nowrap;
+      max-width: 140px;
+    }
+
+    td.desc {
+      max-width: 320px;
+      color: var(--sub);
+      font-size: 12px;
+    }
+
+    td.tc {
+      text-align: center;
+    }
+
+    td.date {
+      white-space: nowrap;
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* ── Checkbox enviado ─────────────────────────────────────── */
+    .cve-sent {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    tr.is-sent td {
+      opacity: .55;
+    }
+
+    tr.is-sent td.tc {
+      opacity: 1;
+    }
+
+    /* ── Empty state ──────────────────────────────────────────── */
+    .empty {
+      text-align: center;
+      padding: 60px 32px;
+      color: var(--sub);
+    }
+
+    .empty .ico {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+
+    .empty p {
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+
+      .topbar,
+      .stats,
+      main {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      td.desc {
+        display: none;
+      }
+    }
+
+    /* ── Modal carta ──────────────────────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 640px;
+      width: 90%;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, .3);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      letter-spacing: .5px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, .6);
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 4px;
+    }
+
+    .modal-close:hover {
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-body pre {
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* ── Modal formulario (iframe) ────────────────────────────────── */
+    .modal-form {
+      max-width: 700px;
+      height: 82vh;
+    }
+
+    .modal-body-frame {
+      padding: 0;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .modal-body-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .btn-reload {
+      background: rgba(255, 255, 255, .12);
+      border: 1px solid rgba(255, 255, 255, .25);
+      color: rgba(255, 255, 255, .8);
+      border-radius: 5px;
+      padding: 4px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: 'Raleway', sans-serif;
+      font-weight: 700;
+      letter-spacing: .5px;
+      transition: background .15s;
+      white-space: nowrap;
+    }
+
+    .btn-reload:hover {
+      background: rgba(255, 255, 255, .22);
+      color: #fff;
+    }
+
+    /* ── Overlay "CV listo" dentro del modal ─────────────────────── */
+    .form-done {
+      display: none;
+      position: absolute;
+      inset: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      gap: 16px;
+    }
+
+    .form-done-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #27ae60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: #fff;
+      animation: popIn .35s cubic-bezier(.175, .885, .32, 1.275);
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .form-done-title {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--dark);
+    }
+
+    .form-done-sub {
+      font-size: 13px;
+      color: var(--sub);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">Damian Nardini</span>
+      <span class="brand-sep">·</span>
+      <span class="brand-sub">Job Tracker</span>
+      <ul class="brand-webs">
+        <li class="brand-webs__tag"><a target="_blank" href="https://es.indeed.com/jobs?q=frontend&l=Barcelona%2C+Barcelona&fromage=7&radius=25&from=searchOnDesktopSerp&vjk=8e1432c1e74d4429">indeed</a></li>
+        <li class="brand-webs__tag"><a target="_blank" href="https://www.tecnoempleo.com/ofertas-trabajo/?te=frontend&pr=240">tecnoempleo</a>
+        <li class="brand-webs__tag"><a target="_blank" href="https://www.hays.es/busqueda-empleo/front-end-developer-empleos-en-barcelona-spain?q=Front%20End%20Developer&location=Barcelona,%20Spain&specialismId=&subSpecialismId=&locationf=&industryf=&sortType=1&jobType=-1&flexiWorkType=-1&payTypefacet=-1&minPay=-1&maxPay=-1&jobSource=HaysGCJ&searchPageTitle=Front%20End%20Developer%20Empleos%20en%20Barcelona,%20Spain%20%7C%20Hays%20Selecci%C3%B3n%20Spain&searchPageDesc=%C2%BFBuscas%20un%20nuevo%20puesto%20de%20trabajo%20en%20Barcelona,%20Spain%3F%20Consulta%20nuestras%20%C3%BAltimas%20ofertas%20de%20empleo%20y%20solicita%20tu%20vacante%20con%20Hays.&distancef=">hays</a>
+        <li class="brand-webs__tag"><a target="_blank" href="https://www.pagepersonnel.es/jobs/front-end/barcelona">pagepersonnel</a>
+        <li class="brand-webs__tag"><a target="_blank" href="https://es.jobtome.com/empleos?keyword=front+end&location=Barcelona&utm_source=bulk">jobtome</a>
+        <li class="brand-webs__tag"><a target="_blank" href="https://es.jooble.org/SearchResult?loc=10&p=2&rgns=Barcelona&ukw=front%20end%20developer">jooble</a>
+        <li class="brand-webs__tag"><a target="_blank" href="https://www.linkedin.com/jobs/search/?currentJobId=4389082097&keywords=frontend&origin=JOB_COLLECTION_PAGE_SEARCH_BUTTON&refresh=true">Linkedin</a>
+      </ul>
+    </div>
+    <a class="btn-new" id="btn-new" href="#">+ Nueva postulación</a>
+  </header>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-val" id="s-total">0</span>
+      <span class="stat-lbl">Postulaciones</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val red" id="s-sent">0</span>
+      <span class="stat-lbl">Enviadas</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val" id="s-pending">0</span>
+      <span class="stat-lbl">Pendientes</span>
+    </div>
+  </div>
+
+  <main>
+    <p class="sec-title">Historial de postulaciones</p>
+    <div class="card">
+      <table>
+        <!-- Columnas (orden fijo): Empresa, Portal, Fecha, Descripción, Oferta, CV, Carta, Enviado -->
+        <thead>
+          <tr>
+            <th>Empresa</th>
+            <th>Portal</th>
+            <th>Fecha</th>
+            <th>Descripción</th>
+            <th>Oferta</th>
+            <th>CV</th>
+            <th>Carta</th>
+            <th>Enviado</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+                <tr>
+          <td><strong>NexTReT</strong></td>
+          <td class="portal">Indeed</td>
+          <td class="date">29/03/2026</td>
+          <td class="desc">NexTReT busca un profesional autónomo especializado en Frontend y UX/UI para proyectos digitales, centrado en el diseño, maquetación y evolución de aplicaciones. El rol implica colaborar en la mejora de la experiencia de usuario y la calidad visual, con interlocución directa con el cliente.</td>
+          <td><a href="https://es.indeed.com/jobs?q=frontend&l=Barcelona%2C+Barcelona&fromage=7&radius=25&from=searchOnDesktopSerp&vjk=8e1432c1e74d4429" target="_blank" rel="noopener">Ver oferta ↗</a></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - NexTReT.html">Ver CV</a></td>
+          <td><a href="trabajos/carta-motivacion-NexTReT.txt" target="_blank" data-carta="Estimados/as responsables de selección de NexTReT,&#10;&#10;Me dirijo a ustedes con gran interés en la posición de Profesional Frontend y UX/UI en modalidad autónoma, tal como ha sido publicada. Mi trayectoria como desarrollador frontend, combinada con una sólida base en diseño digital y una marcada orientación a la experiencia de usuario, se alinea perfectamente con los requisitos de esta emocionante oportunidad.&#10;&#10;Mi experiencia se centra en la traducción precisa de diseños complejos, como los generados en Figma, a interfaces web funcionales y estéticamente impecables utilizando HTML y CSS. He trabajado activamente en la maquetación y evolución de aplicaciones, siempre con el objetivo de mejorar la calidad visual y la usabilidad. Mi enfoque analítico me permite no solo ejecutar, sino también identificar puntos de mejora en los flujos de trabajo y proponer soluciones que optimicen tanto el rendimiento como la experiencia final del usuario.&#10;&#10;Valoro enormemente la posibilidad de colaborar en proyectos digitales innovadores y la interlocución directa con el cliente, un aspecto donde mi capacidad para resolver problemas y mi pensamiento crítico pueden aportar un valor significativo. Estoy acostumbrado a trabajar de forma autónoma, asumiendo la responsabilidad de mis entregas y contribuyendo activamente a la consecución de los objetivos del equipo.&#10;&#10;La descripción de la oferta en NexTReT, con su énfasis en la transformación digital y la mejora continua, resuena profundamente con mi perfil. Estoy convencido de que mi compromiso con la excelencia técnica y mi pasión por crear productos digitales de alto impacto me permitirán contribuir de manera efectiva a sus proyectos. Agradezco su tiempo y consideración, y espero tener la oportunidad de conversar con ustedes sobre cómo mis habilidades pueden beneficiar a NexTReT.&#10;&#10;Atentamente,&#10;Damian Nardini">Ver carta ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="NexTReT"></td>
+        </tr>
+                <tr>
+          <td><strong>Arelance</strong></td>
+          <td class="portal">Tecnoempleo</td>
+          <td class="date">29/03/2026</td>
+          <td class="desc">Arelance busca un/a Desarrollador/a Frontend con al menos 3 años de experiencia en VueJS para un proyecto de aplicaciones web modernas y escalables en el Sector Defensa. Se valora experiencia en testing unitario, Gitflow, TypeScript y herramientas de empaquetado como Webpack o Vite, con modalidad de trabajo híbrida en Barcelona.</td>
+          <td><a href="https://www.tecnoempleo.com/desarrollador-frontend-vuejs-arelance/html5-css3/rf-63e91867c258b31f924f?lang=es&utm_source=indeed&utm_content=arelance" target="_blank" rel="noopener">Ver oferta ↗</a></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - Arelance.html">Ver CV</a></td>
+          <td><a href="trabajos/carta-motivacion-Arelance.txt" target="_blank" data-carta="Estimados/as responsables de selección de Arelance,&#10;&#10;Me dirijo a ustedes con gran entusiasmo tras conocer su oferta para un/a Desarrollador/a Frontend VueJS, especialmente por la oportunidad de contribuir a un proyecto innovador en el Sector Defensa. Mi trayectoria profesional se ha centrado en el desarrollo frontend moderno, con una sólida base en JavaScript, HTML, CSS y arquitecturas de componentes, lo que me permite adaptarme y dominar rápidamente nuevas tecnologías y frameworks.&#10;&#10;Aunque mi experiencia principal se ha desarrollado con React, poseo una profunda comprensión de los principios de desarrollo frontend que son directamente transferibles a VueJS. Mi capacidad de aprendizaje autónomo y mi interés por la mejora continua me impulsan a explorar y dominar nuevos ecosistemas tecnológicos con agilidad. He trabajado extensamente en la traducción de diseños complejos (Figma) a implementaciones precisas y escalables, aplicando metodologías CSS como BEM para garantizar la consistencia y mantenibilidad del código.&#10;&#10;Además, mi experiencia incluye la implementación de testing unitario con Jest, el uso de herramientas de empaquetado como Webpack y Vite, y la gestión de código con Gitflow, habilidades que se alinean perfectamente con los requisitos de la posición. Mi enfoque analítico y mi orientación a la resolución de problemas me permiten no solo ejecutar tareas, sino también identificar ineficiencias y proponer soluciones que optimicen los procesos de desarrollo.&#10;&#10;Valoro enormemente la modalidad de trabajo híbrida y la naturaleza desafiante del proyecto en el Sector Defensa. Estoy convencido de que mi perfil técnico, mi adaptabilidad y mi compromiso con la excelencia pueden aportar un valor significativo a su equipo.&#10;&#10;Agradezco de antemano su tiempo y consideración. Adjunto mi CV para su revisión y quedo a su disposición para una entrevista.&#10;&#10;Atentamente,&#10;Damian Nardini">Ver carta ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="Arelance"></td>
+        </tr>
+                <tr>
+          <td><strong>iEstrategic</strong></td>
+          <td class="portal">Indeed</td>
+          <td class="date">29/03/2026</td>
+          <td class="desc">iEstrategic busca un/a Programador/a Web Frontend con experiencia en HTML5, CSS3 y JavaScript para desarrollar interfaces web. La posición es 100% remota y ofrece la oportunidad de trabajar en proyectos diversos dentro de una agencia de marketing digital y una solución SaaS.</td>
+          <td><a href="https://www.iestrategic.es/trabaja-con-nosotros/programador-a-web-html-css-javascript" target="_blank" rel="noopener">Ver oferta ↗</a></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - iEstrategic.html">Ver CV</a></td>
+          <td><a href="trabajos/carta-motivacion-iEstrategic.txt" target="_blank" data-carta="Estimados/as responsables de contratación de iEstrategic,&#10;&#10;Me dirijo a ustedes con gran entusiasmo tras conocer su oferta para un/a Programador/a Web HTML/CSS/Javascript. La oportunidad de unirme a una agencia de marketing digital con enfoque en soluciones SaaS, trabajando en un entorno 100% remoto y con proyectos diversos, se alinea perfectamente con mis aspiraciones profesionales y mi perfil técnico.&#10;&#10;A lo largo de mi trayectoria como desarrollador frontend, he cultivado una sólida experiencia en la creación de interfaces web robustas y eficientes. Domino HTML5, CSS3 y JavaScript avanzado, y cuento con práctica en la integración de datos mediante Ajax y JSON para asegurar una comunicación fluida con el backend. Mi enfoque no se limita a la implementación, sino que se extiende a la optimización de la experiencia de usuario, prestando especial atención a los principios de UI/UX y usabilidad para garantizar productos intuitivos y accesibles.&#10;&#10;Mi experiencia incluye la traducción precisa de diseños complejos a código funcional, trabajando con sistemas de componentes para asegurar la consistencia visual y la escalabilidad. Además, poseo una marcada orientación a la mejora continua y un pensamiento analítico que me permite identificar ineficiencias y proponer soluciones prácticas, lo cual considero fundamental para el desarrollo profesional en proyectos dinámicos como los que ofrece iEstrategic. Estoy acostumbrado a colaborar en equipos multidisciplinares y adaptarme a diferentes contextos tecnológicos.&#10;&#10;Agradezco su tiempo y consideración. Adjunto mi currículum vitae para su revisión y quedo a su disposición para una entrevista donde pueda profundizar en cómo mis habilidades y mi pasión por el desarrollo web pueden contribuir al éxito de iEstrategic. Espero tener la oportunidad de formar parte de su equipo.&#10;&#10;Atentamente,&#10;Damian Nardini">Ver carta ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="iEstrategic"></td>
+        </tr>
+                <tr>
+          <td><strong>Baoss</strong></td>
+          <td class="portal">Tecnoempleo</td>
+          <td class="date">29/03/2026</td>
+          <td class="desc">Baoss busca un/a Desarrollador/a Front-End con experiencia en React y Next.js para participar en la evolución de aplicaciones que optimicen procesos empresariales. Se valorará la capacidad de diseño y programación de soluciones eficientes en un entorno tecnológico moderno y colaborativo, con un modelo de trabajo híbrido.</td>
+          <td><a href="https://www.tecnoempleo.com/desarrollador-front-end-react-nextjs-baoss/javascript-es6/rf-4b781ba1d2264310314e" target="_blank" rel="noopener">Ver oferta ↗</a></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - Baoss.html">Ver CV</a></td>
+          <td><a href="trabajos/carta-motivacion-Baoss.txt" target="_blank" data-carta="Estimado equipo de Baoss,&#10;&#10;Me dirijo a ustedes con gran entusiasmo tras conocer su oferta para un/a Desarrollador/a Front-End (React / Next.js). Mi perfil profesional, sólidamente enfocado en tecnologías modernas como React y Next.js, se alinea perfectamente con la búsqueda de un talento capaz de impulsar la evolución de aplicaciones y optimizar procesos empresariales en un entorno híbrido y colaborativo.&#10;&#10;Mi experiencia abarca el desarrollo de Single Page Applications (SPA) complejas y la creación de componentes reutilizables, traduciendo diseños de Figma a código con precisión y eficiencia. Domino la integración de APIs y la optimización del rendimiento, habilidades clave para asegurar la eficacia y fluidez de las soluciones que buscan implementar. Además, mi conocimiento en TypeScript y el uso de herramientas de testing como Jest garantizan la robustez y calidad del código.&#10;&#10;Lo que me distingue es mi capacidad para ir más allá de la implementación. Poseo un pensamiento analítico y una orientación a la mejora continua que me permiten detectar ineficiencias en los flujos de trabajo y proponer soluciones innovadoras. Mi interés en la arquitectura frontend y mi enfoque en la optimización de procesos me permiten contribuir activamente en el diseño técnico de soluciones, asegurando que estas cumplan con los más altos estándares de eficiencia y escalabilidad.&#10;&#10;Estoy convencido de que mi perfil técnico y mi mentalidad proactiva encajarán a la perfección en su entorno tecnológico moderno y colaborativo. Agradezco su tiempo y consideración, y espero tener la oportunidad de conversar con ustedes para explorar cómo puedo contribuir al éxito de Baoss.&#10;&#10;Atentamente,&#10;Damian Nardini">Ver carta ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="Baoss"></td>
+        </tr>
+                <tr>
+          <td><strong>UST</strong></td>
+          <td class="portal">Tecnoempleo</td>
+          <td class="date">29/03/2026</td>
+          <td class="desc">UST busca un/a Ingeniero/a de Prompts Junior para un cliente del sector bancario, enfocado en la redacción de instrucciones estructuradas para LLMs y la aplicación de IA Generativa. Se valora el interés en la automatización, la mejora de procesos y las nuevas tecnologías, así como la capacidad de aprendizaje y el enfoque en la calidad.</td>
+          <td><a href="https://www.tecnoempleo.com/junior-prompt-engineer-ust/helix/rf-324a1550b26e8375c346" target="_blank" rel="noopener">Ver oferta ↗</a></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - UST.html">Ver CV</a></td>
+          <td><a href="trabajos/carta-motivacion-UST.txt" target="_blank" data-carta="Estimado equipo de UST,&#10;&#10;Me dirijo a ustedes con gran entusiasmo para expresar mi profundo interés en la posición de Ingeniero/a de Prompts Junior, tal como se anuncia en Tecnoempleo.com. Mi trayectoria como desarrollador frontend me ha proporcionado una base técnica sólida y, más importante aún, ha cultivado en mí una mentalidad analítica y estructurada, junto con un interés creciente y práctico en la Inteligencia Artificial y los Large Language Models (LLMs). Esta oportunidad representa el giro profesional que busco, alineándose perfectamente con mi deseo de especializarme en la optimización de la interacción con sistemas generativos.&#10;&#10;Mi experiencia en la traducción de diseños complejos a código preciso y en la identificación de ineficiencias en los flujos de trabajo ha desarrollado mi capacidad para redactar instrucciones claras y estructuradas, una habilidad fundamental para la ingeniería de prompts. He explorado activamente la automatización de procesos con herramientas como n8n y he experimentado con la implementación de modelos LLM, lo que me ha permitido comprender los conceptos de Prompt Engineering, tokens y contexto. Mi enfoque en la mejora continua y mi capacidad de aprendizaje autónomo me preparan para adaptarme rápidamente a las particularidades de HELIX y a las necesidades de su cliente bancario.&#10;&#10;Estoy convencido de que mi atención al detalle, mi pensamiento crítico y mi compromiso con la calidad serán activos valiosos para UST. Me entusiasma la posibilidad de contribuir a proyectos innovadores, aplicando mi curiosidad intelectual y mi deseo de evolucionar en el ámbito de la IA. Agradezco sinceramente su tiempo y consideración, y espero tener la oportunidad de discutir cómo mis habilidades y mi pasión pueden beneficiar a su equipo.&#10;&#10;Atentamente,&#10;Damian Nardini">Ver carta ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="UST"></td>
+        </tr>
+                <tr>
+          <td><strong>Empresa de Retail Electrónico</strong></td>
+          <td class="portal">Hays</td>
+          <td class="date">29/03/2026</td>
+          <td class="desc">La oferta busca un Desarrollador Frontend React con experiencia en Large Language Models (LLM) para un proyecto de chat y voicebot en una empresa líder de retail electrónico. El rol implica el desarrollo de aplicaciones web de Customer & Marketing, la definición de requisitos y la integración de soluciones innovadoras de IA, trabajando en un entorno ágil y con infraestructura cloud.</td>
+          <td><a href="https://www.hays.es/busqueda-empleo/front-end-developer-empleos-en-barcelona-spain?q=Front%20End%20Developer&location=Barcelona,%20Spain&specialismId=&subSpecialismId=&locationf=&industryf=&sortType=2&jobType=-1&flexiWorkType=-1&payTypefacet=-1&minPay=-1&maxPay=-1&jobSource=HaysGCJ&searchPageTitle=Front%20End%20Developer%20Empleos%20en%20Barcelona,%20Spain%20%7C%20Hays%20Selecci%C3%B3n%20Spain&searchPageDesc=%C2%BFBuscas%20un%20nuevo%20puesto%20de%20trabajo%20en%20Barcelona,%20Spain%3F%20Consulta%20nuestras%20%C3%BAltimas%20ofertas%20de%20empleo%20y%20solicita%20tu%20vacante%20con%20Hays." target="_blank" rel="noopener">Ver oferta ↗</a></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - Empresa de Retail Electrónico.html">Ver CV</a></td>
+          <td><a href="trabajos/carta-motivacion-Empresa de Retail Electrónico.txt" target="_blank" data-carta="Estimado equipo de contratación,&#10;&#10;Me dirijo a ustedes con gran entusiasmo tras conocer su oferta para un Desarrollador Frontend React con experiencia en LLM. La oportunidad de contribuir al desarrollo de soluciones de chat y voicebot para una empresa líder en retail electrónico, utilizando React y los últimos estándares de TypeScript, se alinea perfectamente con mi trayectoria y mis intereses profesionales.&#10;&#10;Mi experiencia se centra en la construcción de Single Page Applications (SPAs) robustas y escalables, con un fuerte énfasis en la calidad del código y la optimización de la experiencia de usuario. He trabajado en la traducción precisa de diseños a componentes reutilizables y en la optimización de procesos de desarrollo, lo que me permite abordar la creación de interfaces complejas con una mentalidad orientada a la eficiencia y la mejora continua.&#10;&#10;Lo que más me atrae de esta posición es la integración con Large Language Models (LLM). Mi curiosidad intelectual me ha llevado a explorar activamente este campo, incluyendo la integración de modelos de IA en entornos de automatización y el estudio de frameworks como LangChain. Estoy ansioso por aplicar este conocimiento y mi pensamiento estructurado para innovar con RAG, Agentic AI y Multi modal AI, contribuyendo al éxito de sus soluciones de IA generativa.&#10;&#10;Valoro profundamente el trabajo en equipos ágiles y la responsabilidad sobre el ciclo de vida completo de las aplicaciones, desde la definición de requisitos hasta el mantenimiento en infraestructura cloud, donde mi experiencia con Docker me permite entender el panorama completo. Estoy convencido de que mi perfil, que combina una sólida base técnica con una pasión por la IA y la mejora de sistemas, puede aportar un valor significativo a su equipo.&#10;&#10;Agradezco su tiempo y consideración. Adjunto mi CV para su revisión y quedo a su disposición para una entrevista.&#10;&#10;Atentamente,&#10;Damian Nardini">Ver carta ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="Empresa de Retail Electrónico"></td>
+        </tr>
+                <tr>
+          <td><strong>GIS</strong></td>
+          <td class="portal">Pagepersonnel</td>
+          <td class="date">29/03/2026</td>
+          <td class="desc">La empresa del sector GIS busca un Frontend Developer Senior para diseñar y evolucionar la arquitectura frontend con React 18+ y TypeScript. El rol implica liderar decisiones técnicas, desarrollar interfaces robustas, colaborar con UX/UI, definir estándares de calidad y contribuir a design systems en proyectos de urbanismo, transporte y medio ambiente.</td>
+          <td><a href="https://www.pagepersonnel.es/job-detail/frontend-developer-remoto-barcelona/ref/jn-012026-6920167" target="_blank" rel="noopener">Ver oferta ↗</a></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - GIS.html">Ver CV</a></td>
+          <td><a href="trabajos/carta-motivacion-GIS.txt" target="_blank" data-carta="Estimados/as responsables de contratación de GIS,&#10;&#10;Me dirijo a ustedes con gran entusiasmo tras conocer su oferta para un Frontend Developer Senior. La oportunidad de contribuir a proyectos con un impacto directo en el urbanismo, transporte y medio ambiente, utilizando un stack tecnológico que domino y en el que me especializo, como React 18+ y TypeScript, resuena profundamente con mis aspiraciones profesionales.&#10;&#10;Mi experiencia se centra en el diseño y la evolución de arquitecturas frontend robustas, liderando decisiones técnicas clave en áreas como la componentización, la gestión de estado (Redux, Zustand, Context API) y la optimización del rendimiento. He desarrollado interfaces complejas, colaborando estrechamente con equipos de UX/UI para asegurar la consistencia, accesibilidad y escalabilidad visual, y he contribuido activamente a la definición de estándares de calidad y la evolución de design systems. Mi capacidad para guiar a perfiles más junior y mi enfoque en la mejora continua, identificando y resolviendo ineficiencias, se alinean perfectamente con las responsabilidades descritas en su oferta.&#10;&#10;Valoro enormemente la posibilidad de trabajar en un entorno que fomenta la autonomía y el liderazgo técnico. Mi pensamiento analítico y estructurado, junto con mi curiosidad intelectual y mi interés en tecnologías emergentes, me impulsan a buscar soluciones eficientes y a aportar una visión crítica que va más allá de la mera ejecución. Estoy convencido de que mi perfil puede ser un referente técnico valioso para su equipo y contribuir significativamente a la innovación de sus productos.&#10;&#10;Agradezco de antemano su tiempo y consideración. Adjunto mi CV para su revisión y quedo a su entera disposición para una entrevista donde pueda profundizar en cómo mis habilidades y experiencia pueden beneficiar a GIS.&#10;&#10;Atentamente,&#10;Damian Nardini">Ver carta ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="GIS"></td>
+        </tr>
+                <tr>
+          <td><strong>Aubay Spain</strong></td>
+          <td class="portal">Jobtome</td>
+
+          <td class="date">29/03/2026</td>
+          <td class="desc">Aubay Spain busca un Desarrollador TypeScript/JavaScript para diseñar y construir agentes conversacionales en tiempo real. El rol implica trabajar con arquitecturas modernas, flujos de baja latencia y sistemas orientados a eventos, enfocándose en el desarrollo de lógica de agente, gestión de estados y componentes reutilizables.</td>
+          <td><span style="color:#aaa">—</span></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - Aubay Spain.html">Ver CV</a></td>
+          <td><a href="trabajos/carta-motivacion-Aubay Spain.txt" target="_blank" data-carta="Estimados/as responsables de contratación de Aubay Spain,&#10;&#10;Me dirijo a ustedes con gran entusiasmo tras conocer su búsqueda de un Desarrollador TypeScript/JavaScript para participar en el diseño y desarrollo de agentes conversacionales en tiempo real. Mi perfil, centrado en la arquitectura frontend moderna, el desarrollo basado en componentes y la optimización de sistemas, se alinea perfectamente con los requerimientos de esta posición.&#10;&#10;Cuento con una sólida experiencia en la construcción de interfaces interactivas con React y TypeScript, aplicando un enfoque declarativo y modular que facilita la creación de componentes reutilizables y escalables. He trabajado en la traducción de diseños complejos a código funcional, siempre con una mentalidad orientada a la eficiencia y la mejora continua. Mi experiencia en la optimización de rendimiento y la gestión de estados es directamente aplicable a la necesidad de flujos de baja latencia y sistemas en tiempo real que demanda este rol.&#10;&#10;Además, mi interés en la arquitectura de software y los patrones como BFF, junto con mi capacidad para identificar y resolver ineficiencias, me permite contribuir activamente en la supervisión de la fiabilidad y el rendimiento de los sistemas. La oportunidad de colaborar en la evolución de un framework de agente y participar en decisiones arquitectónicas es particularmente atractiva, ya que valoro el pensamiento crítico y la búsqueda de soluciones robustas.&#10;&#10;La perspectiva de trabajar en un proyecto estable, 100% remoto y con un enfoque en tecnologías de vanguardia como la IA aplicada a agentes conversacionales, resuena profundamente con mis aspiraciones profesionales y mi constante aprendizaje autónomo. Estoy convencido de que mi combinación de habilidades técnicas y mi mentalidad analítica serían un activo valioso para su equipo.&#10;&#10;Agradezco su tiempo y consideración. Adjunto mi CV para su revisión y quedo a su disposición para una entrevista.&#10;&#10;Atentamente,&#10;&#10;Damian Nardini">Ver carta ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="Aubay Spain"></td>
+        </tr>
+                <tr>
+          <td><strong>Innovative Software Firm</strong></td>
+          <td class="portal">Linkedin</td>
+
+          <td class="date">29/03/2026</td>
+          <td class="desc">Seeking a skilled Senior Frontend Developer proficient in modern JavaScript frameworks, particularly React and TypeScript, to build robust and scalable user interfaces. The ideal candidate will contribute to architectural decisions, optimize performance, and drive continuous improvement in development processes within an innovative team.</td>
+          <td><a href="https://www.linkedin.com/jobs/collections/recommended/?currentJobId=4382679673" target="_blank" rel="noopener">View job ↗</a></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - Innovative Software Firm.html">View CV</a></td>
+          <td><a href="trabajos/carta-motivacion-Innovative Software Firm.txt" target="_blank" data-carta="Dear Hiring Manager,&#10;&#10;I am writing to express my enthusiastic interest in a Senior Frontend Developer position within your innovative team. With over a decade of experience, I bring a robust technical foundation in modern web development, specializing in React and TypeScript, coupled with a strong inclination towards architectural design and continuous improvement.&#10;&#10;My expertise lies in crafting high-performance, scalable user interfaces and translating complex design specifications into precise, reusable code. I have a proven track record of integrating design systems, optimizing development workflows, and enhancing application performance. My approach is not just about execution; I actively seek to understand the underlying systems, identify inefficiencies, and propose solutions that drive both technical excellence and business value. I am adept at leveraging modern tools and frameworks, including Next.js, Zustand, and TanStack Query, to build robust and maintainable applications.&#10;&#10;What truly differentiates my profile is a blend of analytical thinking, a commitment to autonomous learning, and a genuine curiosity for emerging technologies, including AI. This allows me to approach challenges with a critical perspective, ensuring solutions are not only effective but also forward-thinking and scalable. I am passionate about contributing to a collaborative environment where my problem-solving skills and dedication to quality can make a significant impact.&#10;&#10;I am confident that my skills and proactive mindset align perfectly with the demands of a senior role focused on building innovative frontend experiences. Thank you for considering my application. I look forward to discussing how my contributions can benefit your team.&#10;&#10;Sincerely,&#10;&#10;Damian Nardini">View letter ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="Innovative Software Firm"></td>
+        </tr>
+                <tr>
+          <td><strong>ISPROX</strong></td>
+          <td class="portal">Jooble</td>
+
+          <td class="date">29/03/2026</td>
+          <td class="desc">ISPROX, una consultora IT internacional, busca un/a Sr. Frontend Developer para un proyecto en el sector Retail. El rol requiere al menos 4 años de experiencia con React, Next.js, TypeScript y JavaScript, valorando conocimientos en testing, CI/CD y arquitectura frontend para asegurar buenas prácticas y rendimiento.</td>
+          <td><a href="https://www.linkedin.com/jobs/view/4389614857/?trk=li_Jooble-LI-ES-FR-NL-IT-PT-CPC-USD_ES_careers_jobsgtm_660a47d6-33ea-4ea2-824f-da0349aea713_job-dist" target="_blank" rel="noopener">Ver oferta ↗</a></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - ISPROX.html">Ver CV</a></td>
+          <td><a href="trabajos/carta-motivacion-ISPROX.txt" target="_blank" data-carta="Estimados/as responsables de contratación de ISPROX,&#10;&#10;Me dirijo a ustedes con gran entusiasmo para expresar mi interés en la posición de Sr. Frontend Developer (React + Next.js) que han publicado. Mi trayectoria se alinea perfectamente con los requisitos, aportando sólida experiencia en la creación de interfaces web modernas y escalables, con dominio profundo de React, Next.js y TypeScript.&#10;&#10;He demostrado capacidad para transformar diseños complejos en código funcional y optimizado, priorizando arquitectura frontend, mantenibilidad y rendimiento. Mi experiencia incluye integración de APIs REST, uso de Redux Toolkit y aplicación de buenas prácticas de desarrollo para asegurar calidad y eficiencia. He participado activamente en la optimización de procesos, identificando ineficiencias y proponiendo soluciones que mejoran flujos de trabajo, como la conversión de diseños de Figma a componentes reutilizables.&#10;&#10;Valoro la oportunidad de unirme a un proyecto en el sector Retail, donde mi pensamiento analítico y orientación a la mejora continua pueden generar un impacto significativo. Estoy familiarizado con entornos ágiles y poseo fuerte capacidad de aprendizaje autónomo, adaptándome rápidamente a nuevos desafíos y tecnologías. La modalidad híbrida y la posibilidad de evolucionar en un equipo que valora los nuevos retos me atraen especialmente.&#10;&#10;Agradezco su tiempo y consideración. Adjunto mi CV y quedo a su disposición para una entrevista donde pueda detallar cómo mis habilidades y experiencia contribuirán al éxito de ISPROX.&#10;&#10;Atentamente,&#10;Damian Nardini">Ver carta ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="ISPROX"></td>
+        </tr>
+                <tr>
+          <td><strong>Empresa de Tecnología</strong></td>
+          <td class="portal">—</td>
+          <td class="date">29/03/2026</td>
+          <td class="desc">Esta oferta busca Ingenieros/as Frontend para diversas empresas en Estados Unidos, con un enfoque en el desarrollo de interfaces de usuario robustas y escalables. Se valoran perfiles con experiencia en tecnologías modernas de frontend y capacidad para resolver problemas complejos.</td>
+          <td><a href="https://www.linkedin.com/jobs/search/?currentJobId=4392623114&keywords=frontend&origin=JOB_COLLECTION_PAGE_SEARCH_BUTTON&refresh=true" target="_blank" rel="noopener">Ver oferta ↗</a></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - Empresa de Tecnología.html">Ver CV</a></td>
+          <td><a href="trabajos/carta-motivacion-Empresa de Tecnología.txt" target="_blank" data-carta="Estimado equipo de contratación,&#10;&#10;Me dirijo a ustedes con gran interés en las oportunidades de Ingeniero/a Frontend en Estados Unidos que se presentan en LinkedIn. Mi trayectoria como desarrollador frontend se caracteriza por una sólida base técnica en React y TypeScript, y una constante búsqueda de la excelencia en la construcción de interfaces de usuario.&#10;&#10;Mi enfoque trasciende la mera implementación; me dedico a comprender la lógica subyacente y la arquitectura de software para crear soluciones que no solo funcionen, sino que sean escalables, mantenibles y eficientes. He trabajado activamente en la traducción de diseños complejos a código, utilizando sistemas de componentes y herramientas como Figma para asegurar una consistencia visual impecable y una experiencia de usuario fluida.&#10;&#10;Además, poseo una marcada orientación a la mejora continua y una capacidad innata para identificar y resolver ineficiencias en los procesos de desarrollo. Mi interés en áreas como la inteligencia artificial y los patrones de arquitectura frontend (como BFF) me impulsa a explorar nuevas soluciones y a aportar una perspectiva innovadora en la optimización de sistemas. Esta mentalidad analítica y crítica me permite abordar desafíos complejos y proponer mejoras prácticas que benefician al equipo y al producto.&#10;&#10;Estoy convencido de que mi combinación de habilidades técnicas avanzadas, pensamiento estructurado y pasión por la innovación se alinea perfectamente con las necesidades de un entorno tecnológico dinámico. Agradezco su tiempo y consideración, y espero tener la oportunidad de discutir cómo puedo contribuir al éxito de su equipo.&#10;&#10;Atentamente,&#10;&#10;Damian Nardini">Ver carta ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="Empresa de Tecnología"></td>
+        </tr>
+                <tr>
+          <td><strong>Claire Joster</strong></td>
+          <td class="portal">—</td>
+          <td class="date">29/03/2026</td>
+          <td class="desc">Claire Joster busca un/a Maquetador/a WordPress para un proyecto digital con impacto real, enfocado en la gestión y evolución de páginas web corporativas. El rol implica maquetación, optimización, gestión de contenidos y mejoras de usabilidad, colaborando con equipos de Marketing, Diseño e IT.</td>
+          <td><a href="https://www.linkedin.com/jobs/view/4392623114/?alternateChannel=search&eBP=CwEAAAGdO23LwDsFrwBwS1_s0PQ2adsFWfrfb_M6IRX8JHqxPN5Uj-PN0J1mxV_6yCf4CcDBUPNFwVSaDLuPrPWOnaj8rJsmuFkNzHSwqBGkXmWqd3sxJvbfD8De2rzSBWqyFxMfDi9K_PcwvSny9zTp_Pz5f-idPvAnWQKYyITN6Fpj1xS80NVZ_c-agL2G-RMKXMkcrweTR9KCSLqG_Z816QJX0t81VGD0_eKxeyPN5BuUkKezt16ar5-n7waTZtns_CV5qs6KeNqcr1UWjnScxoosiRutn2hjElKwB8-sbpA4wTkJH_6PjADk7jwoKyf-bOZddkUpFoslGB90exRCEWxVSjHmJWsu9UZFYOjuFyZvtrgB4UKvVz1lEvSvO4lcp9gZ6YBlRqARNsBdVzQHp3b5tRKLG55TKTXqUSAV0NiJmYuLztvglcQGs0pWwDa2SzqFBlwXn5WoNpaQhU9334JUBGwyG_ywOUAoYt3LSbRJp5JgNCFfgm6vrwq9gszTyYejuUoPvml4Oznmi3_4vkuH0U5MOhUctQX_&trk=d_flagship3_search_srp_jobs&refId=dKMTMotJ9aRvhL%2BZo9cNug%3D%3D&trackingId=WbASuA%2BcK5r7i9iLa9uuvQ%3D%3D" target="_blank" rel="noopener">Ver oferta ↗</a></td>
+          <td><a target="_blank" href="trabajos/damian nardini cv - Claire Joster.html">Ver CV</a></td>
+          <td><a href="trabajos/carta-motivacion-Claire Joster.txt" target="_blank" data-carta="Estimado equipo de Claire Joster,&#10;&#10;Me dirijo a ustedes con gran interés en la posición de Maquetador/a WordPress, tal como ha sido publicada. Mi perfil como desarrollador frontend, con una sólida base técnica en HTML, CSS y JavaScript, se alinea perfectamente con la misión de gestionar y evolucionar páginas web corporativas, garantizando una experiencia de usuario óptima.&#10;&#10;Aunque mi experiencia se ha centrado en el desarrollo de interfaces avanzadas con tecnologías modernas, mi enfoque siempre ha sido la maquetación precisa, la optimización y la creación de sistemas de componentes reutilizables. He trabajado activamente en la traducción de diseños complejos (como los de Figma) a código funcional, prestando especial atención a la coherencia visual y la usabilidad, habilidades directamente aplicables al dominio de WordPress y sus maquetadores.&#10;&#10;Soy una persona con una fuerte orientación a la mejora continua y una capacidad innata para detectar ineficiencias y proponer soluciones ágiles. Mi curiosidad intelectual me impulsa a aprender y adaptarme rápidamente a nuevas herramientas y entornos, lo que me permitiría integrar y dominar con facilidad los plugins, themes y las funcionalidades de WordPress, así como las integraciones con APIs y sistemas de tracking. Disfruto trabajando en equipo, aportando un pensamiento estructurado y colaborando activamente para construir soluciones digitales con impacto real.&#10;&#10;Considero que mi perfil, que combina una base técnica sólida con una mentalidad proactiva y colaborativa, encaja con la cultura que buscan. Estoy entusiasmado con la posibilidad de contribuir a un proyecto web global y seguir creciendo en un entorno que valora el compromiso y el aprendizaje.&#10;&#10;Gracias por su tiempo y consideración.&#10;&#10;Atentamente,&#10;Damian Nardini">Ver carta ↗</a></td>
+          <td class="tc"><input type="checkbox" class="cve-sent" data-key="Claire Joster"></td>
+        </tr>
+        <!-- ROWS -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- ── Modal carta de motivación ──────────────────────────── -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title">Carta de motivación</span>
+        <button class="modal-close" id="modal-close" title="Cerrar">×</button>
+      </div>
+      <div class="modal-body">
+        <pre id="modal-content">Cargando…</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modal formulario nueva postulación ─────────────────── -->
+  <div class="modal-overlay" id="form-overlay">
+    <div class="modal modal-form">
+      <div class="modal-header">
+        <span class="modal-title" id="form-modal-title">Nueva postulación</span>
+        <button class="modal-close" id="form-close" title="Cerrar">×</button>
+      </div>
+      <div class="modal-body modal-body-frame">
+        <iframe id="form-iframe" src="" title="Formulario nueva postulación"></iframe>
+        <div class="form-done" id="form-done">
+          <div class="form-done-icon">✓</div>
+          <p class="form-done-title">¡CV generado!</p>
+          <p class="form-done-sub">Cerrando y actualizando…</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* Config */
+    var N8N_FORM = 'http://localhost:5678/form/4e586e93-0f5e-46b0-9a89-30ee2bfe2e9c';
+
+    /* ── Modal formulario (iframe) ───────────────────────────────────── */
+    var formOverlay = document.getElementById('form-overlay');
+    var formIframe = document.getElementById('form-iframe');
+    var formDone = document.getElementById('form-done');
+    var formModalTitle = document.getElementById('form-modal-title');
+    var formLoadCount = 0;
+
+    formIframe.addEventListener('load', function () {
+      formLoadCount++;
+      if (formLoadCount === 2) {
+        // n8n terminó de ejecutar el workflow — CV generado
+        formModalTitle.textContent = '¡CV listo!';
+        formDone.style.display = 'flex';
+        setTimeout(function () {
+          closeFormModal();
+          location.reload();
+        }, 2200);
+      }
+    });
+
+    function openFormModal() {
+      formLoadCount = 0;
+      formDone.style.display = 'none';
+      formModalTitle.textContent = 'Nueva postulación';
+      formIframe.src = N8N_FORM;
+      formOverlay.classList.add('open');
+    }
+    function closeFormModal() {
+      formOverlay.classList.remove('open');
+      formIframe.src = '';
+      formDone.style.display = 'none';
+    }
+
+    document.getElementById('btn-new').addEventListener('click', function (e) {
+      e.preventDefault();
+      openFormModal();
+    });
+    document.getElementById('form-close').addEventListener('click', closeFormModal);
+    formOverlay.addEventListener('click', function (e) {
+      if (e.target === formOverlay) closeFormModal();
+    });
+
+    /* ── Modal carta de motivacion ───────────────────────────────────── */
+    var overlay = document.getElementById('modal-overlay');
+    var modalTitle = document.getElementById('modal-title');
+    var modalContent = document.getElementById('modal-content');
+
+    function openModal(texto, empresa) {
+      modalTitle.textContent = 'Carta de motivación — ' + empresa;
+      modalContent.textContent = texto || 'Sin contenido.';
+      overlay.classList.add('open');
+    }
+
+    function closeModal() { overlay.classList.remove('open'); }
+
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeModal(); closeFormModal(); }
+    });
+
+    document.getElementById('tbody').addEventListener('click', function (e) {
+      var a = e.target.closest('a[href$=".txt"]');
+      if (!a) return;
+      e.preventDefault();
+      var empresaEl = a.closest('tr').querySelector('td strong');
+      var empresa = empresaEl ? empresaEl.textContent : 'Empresa';
+      var carta = a.dataset.carta;
+      if (carta) {
+        openModal(carta, empresa);
+      } else {
+        openModal('No se encontró el contenido de la carta.', empresa);
+      }
+    });
+
+    /* localStorage para Enviado */
+    function initSent() {
+      document.querySelectorAll('.cve-sent').forEach(function (cb) {
+        var key = 'sent_' + cb.dataset.key;
+        cb.checked = localStorage.getItem(key) === '1';
+        updateRow(cb);
+        cb.addEventListener('change', function () {
+          localStorage.setItem(key, this.checked ? '1' : '0');
+          updateRow(this);
+          updateStats();
+        });
+      });
+    }
+
+    function updateRow(cb) {
+      var row = cb.closest('tr');
+      if (row) row.classList.toggle('is-sent', cb.checked);
+    }
+
+    /* Stats */
+    function updateStats() {
+      var total = document.querySelectorAll('#tbody tr').length;
+      var sent = document.querySelectorAll('.cve-sent:checked').length;
+      document.getElementById('s-total').textContent = total;
+      document.getElementById('s-sent').textContent = sent;
+      document.getElementById('s-pending').textContent = total - sent;
+    }
+
+    /* ── Ordenar tabla por fecha (más reciente primero) ─────────────── */
+    function sortByDate() {
+      var tbody = document.getElementById('tbody');
+      var rows = Array.from(tbody.querySelectorAll('tr'));
+      rows.forEach(function (r, i) { r.dataset.origIdx = i; });
+      rows.sort(function (a, b) {
+        var da = parseRowDate(a), db = parseRowDate(b);
+        if (db !== da) return db - da;
+        return Number(b.dataset.origIdx) - Number(a.dataset.origIdx);
+      });
+      rows.forEach(function (r) { tbody.appendChild(r); });
+    }
+
+    function parseRowDate(row) {
+      var cell = row.querySelector('td.date');
+      if (!cell) return 0;
+      var p = cell.textContent.trim().split('/');
+      return p.length === 3 ? new Date(p[2], p[1] - 1, p[0]).getTime() : 0;
+    }
+
+    sortByDate();
+    initSent();
+    updateStats();
+  </script>
+
+</body>
+
+</html>

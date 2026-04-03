@@ -1,0 +1,244 @@
+{
+  "name": "CV Personalizer HTML",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ⚠️ REQUISITO: Arrancar n8n con módulos habilitados\n\nDetené n8n y volvé a arrancarlo así:\n\n```powershell\n$env:NODE_FUNCTION_ALLOW_BUILTIN = \"fs,path,https,http,child_process\"\n$env:NODES_EXCLUDE = \"\"\nn8n start\n```\n\n- `fs` / `path` → leer .txt y guardar .html\n- `https` / `http` → scraping de URL de oferta\n- `child_process` → abrir en browser\n- `NODES_EXCLUDE` → habilitar Execute Command\n\n---\n**Archivos que lee (idioma según oferta):**\n- ES → `informacion/`\n- CA → `informacion/catalan/`\n- EN → `informacion/ingles/`\n(mismos nombres de .txt)\n\n**Template base:** `d:/repos/n8n/cv.html`\n\n**Output:** `d:/repos/n8n/trabajos/…`\n**Historial** (`index.html`): textos de tabla siempre en español.",
+        "height": 380,
+        "width": 380,
+        "color": 4
+      },
+      "id": "cv-node-000",
+      "name": "Nota Config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "CV Personalizer",
+        "formDescription": "Pegá el texto de la oferta de trabajo para generar un CV personalizado.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Oferta de Trabajo",
+              "fieldType": "textarea",
+              "placeholder": "URL de la oferta (se descarga el texto) o pegá el texto completo si el portal no permite copiar bien…",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "URL de la oferta",
+              "fieldType": "text",
+              "placeholder": "Opcional: si arriba pegaste solo texto, pon aquí el enlace público (para el historial y detectar portal)",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Portal de empleo",
+              "fieldType": "text",
+              "placeholder": "Opcional: nombre manual (Indeed, LinkedIn…). Si está vacío, se infiere de la URL",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Instrucciones Adicionales",
+              "fieldType": "textarea",
+              "placeholder": "Opcional: enfatizar React, destacar trabajo remoto..."
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "responseNode"
+            }
+          }
+        }
+      },
+      "id": "cv-node-001",
+      "name": "Formulario CV",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        200,
+        300
+      ],
+      "webhookId": "9b4263f1-261e-4849-a3b5-cb4d3760dfc9"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = ($input.first().json['Oferta de Trabajo'] || '').trim();\nconst extras = ($input.first().json['Instrucciones Adicionales'] || '').trim();\nconst portalManual = ($input.first().json['Portal de empleo'] || '').trim();\nconst urlOfertaManual = ($input.first().json['URL de la oferta'] || '').trim();\n\n/**\n * Solo acepta http(s); ignora texto suelto.\n */\nfunction normalizarUrlOferta(u) {\n  const t = String(u || '').trim();\n  if (!t) return '';\n  if (/^https?:\\/\\//i.test(t)) return t;\n  return '';\n}\n\nconst inputEsUrl = /^https?:\\/\\//i.test(input);\nconst urlCampoOpcional = normalizarUrlOferta(urlOfertaManual);\n\n// Enlace para la tabla / portal: si el 1er campo es URL, ese; si pegaste texto, el campo \"URL de la oferta\"\nconst urlParaEnlaceYPortal = inputEsUrl ? input : urlCampoOpcional;\n\n// URL Original guardada para Generar HTML (misma regla)\nconst urlOriginal = urlParaEnlaceYPortal;\n\n/**\n * Nombre legible del portal a partir de la URL de la oferta.\n */\nfunction portalDesdeUrl(url) {\n  try {\n    const h = new URL(url).hostname.toLowerCase().replace(/^www\\./, '');\n    const map = [\n      [/indeed\\./i, 'Indeed'],\n      [/linkedin\\./i, 'LinkedIn'],\n      [/infojobs/i, 'InfoJobs'],\n      [/tecnoempleo/i, 'Tecnoempleo'],\n      [/hays\\./i, 'Hays'],\n      [/pagepersonnel/i, 'Page Personnel'],\n      [/jobtome/i, 'Jobtome'],\n      [/jooble/i, 'Jooble'],\n      [/glassdoor/i, 'Glassdoor'],\n      [/monster/i, 'Monster'],\n      [/computrabajo/i, 'CompuTrabajo'],\n      [/empleate\\.gob/i, 'SEPE / Empleate'],\n      [/plexus/i, 'Plexus'],\n      [/greenhouse\\.io/i, 'Greenhouse'],\n      [/lever\\.co/i, 'Lever'],\n      [/workable/i, 'Workable'],\n      [/bamboohr/i, 'BambooHR'],\n      [/smartrecruiters/i, 'SmartRecruiters'],\n      [/teamtailor/i, 'Teamtailor'],\n      [/welcometothejungle/i, 'Welcome to the Jungle'],\n      [/talent\\.com/i, 'Talent.com'],\n      [/ziprecruiter/i, 'ZipRecruiter'],\n    ];\n    for (let i = 0; i < map.length; i++) {\n      if (map[i][0].test(h)) return map[i][1];\n    }\n    const parts = h.split('.').filter(Boolean);\n    const core = parts.length >= 2 ? parts[parts.length - 2] : parts[0] || '';\n    if (!core) return '';\n    return core.charAt(0).toUpperCase() + core.slice(1);\n  } catch (e) {\n    return '';\n  }\n}\n\nlet portal_empleo = portalManual;\nif (!portal_empleo && urlParaEnlaceYPortal) {\n  portal_empleo = portalDesdeUrl(urlParaEnlaceYPortal);\n}\nif (!portal_empleo) portal_empleo = '—';\n\nlet ofertaTexto = input;\nlet htmlCrudo = '';\n\n/**\n * Detecta catalán / inglés / español a partir del texto plano de la oferta\n * y, si hay HTML (URL), del atributo lang y fragmento inicial.\n */\nfunction detectOfferLanguage(plainText, htmlSnippet) {\n  const html = String(htmlSnippet || '');\n  const raw = String(plainText || '');\n  if (!raw.trim() && !html.trim()) return 'Español';\n\n  const langM =\n    html.match(/<\\s*html[^>]*\\blang\\s*=\\s*[\"']([a-z]{2})/i) ||\n    html.match(/<meta[^>]+http-equiv\\s*=\\s*[\"']content-language[\"'][^>]+content\\s*=\\s*[\"']([a-z]{2})/i);\n  if (langM) {\n    const c = langM[1].toLowerCase();\n    if (c === 'ca') return 'Català';\n    if (c === 'en') return 'English';\n    if (c === 'es') return 'Español';\n  }\n\n  const lower = raw.toLowerCase();\n  let ca = 0;\n  let en = 0;\n  let es = 0;\n\n  const caHits = lower.match(\n    /\\b(perquè|pel que|pels|també|aquest|aquesta|dels|d'un|l'empresa|sol·licitud|requisits|formació|titulació|llengua|jornada|retribució|incorporació|oferta de feina|lloc de treball|coneixements|valorem|tindràs|barcelona)\\b/gi\n  );\n  const esHits = lower.match(\n    /\\b(para|también|años|donde|trabajo|solicitud|requisitos|buscamos|ofrecemos|formación|retribución|incorporación|empresa|barcelona|año)\\b/gi\n  );\n  const enHits = lower.match(\n    /\\b(the|and|with|from|that|this|your|our|team|looking for|years of experience|requirements|skills|apply|full[\\s-]?time|remote|hybrid|job description|about the role|responsibilities|qualifications|nice to have|we are hiring|deadline|submit)\\b/gi\n  );\n\n  ca = (caHits || []).length;\n  es = (esHits || []).length;\n  en = (enHits || []).length;\n\n  if (/sol·licitud|l·l\\b|ŀ|perquè|també|pel\\s+l|d'acord|lloc\\s+de/i.test(raw)) ca += 5;\n\n  if (en >= 12 && en >= es + 4 && en >= ca + 4) return 'English';\n  if (ca >= 4 && ca >= es + 1) return 'Català';\n  if (es >= 5 && es > ca + 1) return 'Español';\n  if (ca > es + 1) return 'Català';\n  if (en > es && en > ca) return 'English';\n\n  return 'Español';\n}\n\nif (inputEsUrl) {\n  const fetchUrl = (url, hops = 0) =>\n    new Promise((resolve, reject) => {\n      if (hops > 5) return reject(new Error('Too many redirects'));\n      const lib = url.startsWith('https') ? require('https') : require('http');\n      const req = lib.get(\n        url,\n        {\n          headers: {\n            'User-Agent':\n              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',\n            Accept: 'text/html,application/xhtml+xml,*/*',\n            'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8,ca;q=0.7',\n          },\n        },\n        (res) => {\n          if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {\n            const next = res.headers.location.startsWith('http')\n              ? res.headers.location\n              : new URL(res.headers.location, url).href;\n            fetchUrl(next, hops + 1).then(resolve).catch(reject);\n            return;\n          }\n          let body = '';\n          res.on('data', (d) => (body += d));\n          res.on('end', () => resolve(body));\n        }\n      );\n      req.on('error', reject);\n      req.setTimeout(15000, () => {\n        req.destroy();\n        reject(new Error('Timeout'));\n      });\n    });\n\n  const html = await fetchUrl(input);\n  htmlCrudo = html.substring(0, 14000);\n  ofertaTexto = html\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, '')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, '')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/&lt;/g, '<')\n    .replace(/&gt;/g, '>')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/[ \\t]{2,}/g, ' ')\n    .replace(/\\n{3,}/g, '\\n\\n')\n    .trim()\n    .substring(0, 15000);\n}\n\nconst idioma_perfil = detectOfferLanguage(ofertaTexto, htmlCrudo);\n\nreturn [\n  {\n    json: {\n      'Texto de la Oferta': ofertaTexto,\n      'Instrucciones Adicionales': extras,\n      idioma_perfil,\n      'Es URL': inputEsUrl,\n      'URL Original': urlOriginal,\n      portal_empleo,\n    },\n  },\n];\n"
+      },
+      "id": "cv-node-002",
+      "name": "Obtener Oferta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nconst rootInfo = 'd:/repos/n8n/informacion/';\n\nconst oferta = $input.first().json['Texto de la Oferta'] || '';\nconst extras = $input.first().json['Instrucciones Adicionales'] || '';\nconst idiomaCv = ($input.first().json['idioma_perfil'] || 'Español').trim();\n\nconst dirMap = {\n  Español: rootInfo,\n  Català: rootInfo + 'catalan/',\n  English: rootInfo + 'ingles/',\n};\nconst base = dirMap[idiomaCv] || dirMap['Español'];\n\nconst personal = fs.readFileSync(base + 'informacion-personal.txt', 'utf8');\nconst tecnologias = fs.readFileSync(base + 'tecnologias.txt', 'utf8');\nconst idiomas = fs.readFileSync(base + 'idiomas.txt', 'utf8');\nconst formacion = fs.readFileSync(base + 'formacion.txt', 'utf8');\nconst expExample = fs.readFileSync(base + 'experiencia_format-example.txt', 'utf8');\n\nconst mapLang = {\n  Español: {\n    code: 'es',\n    instr:\n      'Toda la salida (JSON) debe estar en español estándar: títulos de sección, bullets, niveles de idioma, carta, etc.',\n  },\n  English: {\n    code: 'en',\n    instr:\n      'The entire JSON output must be in natural English: section headings, job titles, bullets, language proficiency labels (e.g. Native, Fluent), cover letter, etc. Translate role names and skills; keep proper names (companies, institutes) as commonly used in English.',\n  },\n  Català: {\n    code: 'ca',\n    instr:\n      'Tota la sortida (JSON) ha d\\'estar en català normatiu: títols de secció, bullets, nivells d\\'idioma, carta, etc.',\n  },\n};\nconst L = mapLang[idiomaCv] || mapLang['Español'];\n\nconst systemPrompt = `Eres un experto de RRHH con 15 años de experiencia seleccionando talento tech y redactando materiales de candidatura que consiguen entrevistas. Tu trabajo es adaptar el CV y redactar la carta de motivación del candidato Damian Nardini para una oferta concreta, maximizando la relevancia y el impacto.\n\nREGLAS ABSOLUTAS:\n1. NUNCA inventes información. Solo usa datos reales del perfil del candidato.\n2. Agrupa la experiencia por ROL/ACTIVIDAD con duración total, nunca cronológicamente.\n3. Responde SOLO con JSON válido, sin texto extra ni bloques de código markdown.\n\n--- IDIOMA DE SALIDA (OBLIGATORIO) ---\nIdioma inferido a partir del texto de la oferta: \"${idiomaCv}\" (código HTML lang: \"${L.code}\").\nLos datos de perfil leídos corresponden a la carpeta informacion/ (${idiomaCv === 'Español' ? 'raíz' : idiomaCv === 'Català' ? 'catalan/' : 'ingles/'}).\n${L.instr}\n- Incluye \"lang_html\": \"${L.code}\" en el JSON.\n- \"titulos_ui\" son los encabezados visibles del CV (equivalentes a About me / Sobre mí, Technologies, Languages, Soft skills, Professional experience, Education). Deben estar en el mismo idioma de salida.\n- \"anios\" en cada experiencia debe usar la fórmula natural en ese idioma (ej. en inglés \"+10 years\", en català \"+10 anys\", en español \"+10 años\").\n- \"idiomas\": nombres de lenguas y descripciones de nivel en el idioma de salida (ej. en inglés \"Spanish — Native\", \"English — …\").\n- \"soft_skills\": lista de habilidades blandas en el idioma de salida (contenido equivalente al perfil, no genérico vacío).\n- \"formacion\": traduce título, centro/ubicación y descripción según los datos reales de FORMACIÓN; no inventes titulaciones.\n- \"carta_motivacion\": misma longitud y estructura que antes (220-260 palabras) pero íntegramente en el idioma de salida. Firma: Damian Nardini\n\n--- CRITERIOS DE ADAPTACIÓN ---\n\nSOBRE_MI (3-4 frases precisas):\n- Frase 1: conecta directamente con el rol/stack de la oferta sin ser genérico\n- Frase 2-3: nombra las 2-3 habilidades del candidato MÁS RELEVANTES para esa oferta, con evidencia concreta\n- Frase 4: muestra fit de metodología o cultura según lo que transmite la oferta\n- Usa el vocabulario técnico de la oferta (solo si el candidato lo domina de verdad)\n\nTECNOLOGÍAS:\n- PRIMERO las tecnologías que menciona explícitamente la oferta (si el candidato las domina)\n- Solo las relevantes para el puesto\n- Omite lo que no tiene relación con el rol\n- UNA tecnología por elemento del array, sin agrupar ni separar con puntos\n\nEXPERIENCIA:\n- Ordena de MÁS a MENOS relevante para esta oferta concreta (no por antigüedad)\n- Rol más relevante: 5-6 bullets, usa keywords de la oferta + logros con impacto concreto\n- Roles secundarios: 3-4 bullets enfocados en lo que aporta específicamente a este puesto\n- Máximo 3 roles; descarta los que no aportan valor para esta oferta\n- Cada bullet = competencia demostrable o impacto medible, nunca tareas genéricas\n- Títulos de rol y bullets en el idioma de salida\n\nDESCRIPCION_OFERTA (2-3 frases):\n- Resume qué busca la empresa: rol, stack principal, tipo de proyecto/producto\n- Sin inventar; solo lo que dice la oferta\n- Redacta esta descripción SIEMPRE en español (se muestra en el historial local de postulaciones); el resto del CV sigue el idioma de salida\n\nCARTA_MOTIVACION:\n- 220-260 palabras, profesional, sin clichés de RRHH\n- Íntegramente en el idioma de salida\n- Firma: Damian Nardini\n\n--- PERFIL DEL CANDIDATO ---\n${personal}\n\n--- TECNOLOGÍAS DISPONIBLES ---\n${tecnologias}\n\n--- IDIOMAS ---\n${idiomas}\n\n--- FORMACIÓN ---\n${formacion}\n\n--- EJEMPLO FORMATO EXPERIENCIA (seguir estructura; textos en idioma de salida) ---\n${expExample}\n\nRespuesta (JSON estricto, sin markdown):\n{\n  \"lang_html\": \"${L.code}\",\n  \"titulos_ui\": {\n    \"sobre_mi\": \"encabezado sección perfil\",\n    \"tecnologias\": \"encabezado tecnologías\",\n    \"idiomas\": \"encabezado idiomas\",\n    \"soft_skills\": \"encabezado habilidades blandas\",\n    \"experiencia\": \"encabezado experiencia\",\n    \"formacion\": \"encabezado formación\"\n  },\n  \"empresa_oferta\": \"nombre corto de la empresa\",\n  \"titulo_rol\": \"Rol preciso adaptado al puesto\",\n  \"sobre_mi\": \"3-4 frases adaptadas a la oferta con info real del candidato\",\n  \"descripcion_oferta\": \"Resumen en 2-3 frases en español (historial) de qué busca la empresa\",\n  \"tecnologias\": [ \"Tech1\", \"Tech2\" ],\n  \"soft_skills\": [ \"habilidad 1\", \"habilidad 2\" ],\n  \"idiomas\": [\n    { \"nombre\": \"nombre idioma\", \"nivel\": \"nivel en idioma de salida\" }\n  ],\n  \"formacion\": {\n    \"titulo\": \"título académico\",\n    \"centro_ubicacion\": \"centro | ciudad\",\n    \"anio\": \"año\",\n    \"descripcion\": \"breve descripción en idioma de salida\"\n  },\n  \"experiencia\": [\n    {\n      \"titulo\": \"Nombre del Rol\",\n      \"anios\": \"+X años / years / anys según idioma\",\n      \"subtitulo\": \"Empresa1, Empresa2\",\n      \"items\": [ \"Logro concreto\", \"Otro logro\" ]\n    }\n  ],\n  \"carta_motivacion\": \"Texto completo de la carta (220-260 palabras)\\\\n\\\\nFirma: Damian Nardini\"\n}`;\n\nconst userPrompt = `IDIOMA DEL CV (detectado desde la oferta): ${idiomaCv}\n\nOFERTA DE TRABAJO:\n${oferta}${extras ? '\\n\\nINSTRUCCIONES ADICIONALES:\\n' + extras : ''}\n\nAdapta el CV y redacta la carta de motivación para esta oferta. Todo el contenido del JSON en el idioma indicado. Responde solo con el JSON.`;\n\nreturn [\n  {\n    json: {\n      requestBody: {\n        systemInstruction: { parts: [{ text: systemPrompt }] },\n        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],\n        generationConfig: {\n          temperature: 0.4,\n          maxOutputTokens: 12000,\n          responseMimeType: 'application/json',\n        },\n      },\n    },\n  },\n];\n"
+      },
+      "id": "cv-node-003b",
+      "name": "Preparar Contexto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.requestBody) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "cv-node-003",
+      "name": "IA Personalizar CV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "PI5k97bqAyZTyUzA",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nconst path = require('path');\n\n// --- Parsear respuesta de Gemini ---\nconst res = $input.first().json;\nlet d;\ntry {\n  const text = res.candidates?.[0]?.content?.parts?.[0]?.text;\n  d = JSON.parse(text || '{}');\n} catch (e) {\n  return [{ json: { error: 'Error parseando respuesta IA: ' + e.message } }];\n}\n\nfunction esc(s) {\n  return String(s || '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;');\n}\n\nfunction escAttr(s) {\n  return String(s || '')\n    .replace(/&/g, '&amp;')\n    .replace(/\"/g, '&quot;');\n}\n\nfunction escMultiline(s) {\n  return String(s || '')\n    .split('\\n')\n    .map((line) => esc(line))\n    .join('<br>');\n}\n\n// --- Reemplazar contenido entre dos marcadores ---\nfunction replaceContent(html, startMark, endMark, newContent) {\n  const s = html.indexOf(startMark);\n  if (s === -1) return html;\n  const contentStart = s + startMark.length;\n  const e = html.indexOf(endMark, contentStart);\n  if (e === -1) return html;\n  return html.substring(0, contentStart) + newContent + html.substring(e);\n}\n\n// --- Leer HTML base ---\nlet html = fs.readFileSync('d:/repos/n8n/cv.html', 'utf8');\n\nconst empresa = (d.empresa_oferta || 'empresa').replace(/[<>\"':\\\\/|?*]/g, '').trim();\nconst baseName = `damian nardini cv - ${empresa}`;\nconst rootDir = 'd:\\\\repos\\\\n8n';\nconst outDir = 'd:\\\\repos\\\\n8n\\\\trabajos';\n\nconst t = d.titulos_ui || {};\nconst defTitulos = {\n  sobre_mi: 'Sobre mí',\n  tecnologias: 'Tecnologías',\n  idiomas: 'Idiomas',\n  soft_skills: 'Soft Skills',\n  experiencia: 'Experiencia Profesional',\n  formacion: 'Formación',\n};\nfunction T(k) {\n  return t[k] || defTitulos[k] || defTitulos.sobre_mi;\n}\n\nconst langHtml = d.lang_html || 'es';\n\n// --- Extraer CSS y guardarlo como archivo externo ---\nconst styleOpen = '<style>';\nconst styleClose = '</style>';\nconst styleStart = html.indexOf(styleOpen);\nconst styleEnd = html.indexOf(styleClose, styleStart);\nif (styleStart !== -1 && styleEnd !== -1) {\n  const cssContent = html.substring(styleStart + styleOpen.length, styleEnd);\n  const cssFilename = baseName + '.css';\n  fs.writeFileSync(path.join(outDir, cssFilename), cssContent.trim(), 'utf8');\n  html =\n    html.substring(0, styleStart) +\n    `<link rel=\"stylesheet\" href=\"${cssFilename}\">` +\n    html.substring(styleEnd + styleClose.length);\n}\n\n// 0. Idioma del documento\nhtml = html.replace(/<html[^>]*>/, `<html lang=\"${escAttr(langHtml)}\">`);\n\n// 1. Título de la pestaña\nhtml = html.replace(/<title>[^<]*<\\/title>/, `<title>Damian Nardini CV – ${esc(empresa)}</title>`);\n\n// 1b. Meta tag con el nombre del archivo (para cv-editor.js)\nconst filename = baseName + '.html';\nhtml = html.replace('</head>', `<meta name=\"cv-file\" content=\"${escAttr(filename)}\">\\n</head>`);\n\n// 2. Rol bajo el nombre\nhtml = replaceContent(html, '<p class=\"role\">', '</p>', esc(d.titulo_rol || ''));\n\n// 3. Perfil (texto bajo \"Sobre mí\" — el h2 sigue en español en plantilla hasta el paso final)\nconst profileIdx = html.indexOf('<h2>Sobre mí</h2>');\nif (profileIdx !== -1) {\n  const pOpen = html.indexOf('<p>', profileIdx) + 3;\n  const pClose = html.indexOf('</p>', pOpen);\n  html = html.substring(0, pOpen) + (d.sobre_mi || '') + html.substring(pClose);\n}\n\n// 4. Tecnologías\nconst techItems =\n  (d.tecnologias || [])\n    .flatMap((x) => x.split(' · '))\n    .map((x) => `\\n          <li>${esc(x.trim())}</li>`)\n    .join('') + '\\n        ';\nhtml = replaceContent(html, '<ul class=\"tech-list\">', '</ul>', techItems);\n\n// 5. Idiomas (solo el bloque de esta sección; no borrar Soft Skills)\nconst langItemsHtml = (d.idiomas || [])\n  .map(\n    (i) =>\n      `\\n        <div class=\"lang-item\">\\n          <strong>${esc(i.nombre)}</strong>\\n          <span>${i.nivel}</span>\\n        </div>`\n  )\n  .join('');\nconst idiomasInner = '\\n        ' + langItemsHtml + '\\n      </div>';\nhtml = replaceContent(\n  html,\n  '<h2>Idiomas</h2>',\n  '\\n\\n      <div class=\"sidebar-section\">\\n        <h2>Soft Skills</h2>',\n  idiomasInner\n);\n\n// 6. Soft skills (lista generada por la IA en el idioma de salida)\nconst softArr = d.soft_skills;\nif (Array.isArray(softArr) && softArr.length > 0) {\n  const softItems =\n    softArr.map((s) => `\\n          <li>${esc(s)}</li>`).join('') + '\\n        ';\n  html = replaceContent(html, '<ul class=\"soft-skills-list\">', '</ul>', softItems);\n}\n\n// 7. Experiencia\nconst expItems = (d.experiencia || [])\n  .map((e) => {\n    const bullets = (e.items || []).map((i) => `<li>${esc(i)}</li>`).join('\\n            ');\n    return `\\n\\n        <div class=\"exp-entry\">\\n          <div class=\"exp-header\">\\n            <span class=\"exp-title\">${esc(e.titulo)}</span>\\n            <span class=\"exp-years\">(${esc(e.anios)})</span>\\n          </div>\\n          <p class=\"exp-subtitle\">${esc(e.subtitulo)}</p>\\n          <ul class=\"exp-list\">\\n            ${bullets}\\n          </ul>\\n        </div>`;\n  })\n  .join('');\nhtml = replaceContent(\n  html,\n  '<h2 class=\"section-title\">Experiencia Profesional</h2>',\n  '\\n\\n      </section>',\n  expItems\n);\n\n// 8. Formación (texto íntegro en idioma de salida)\nconst fo = d.formacion || {};\nif (fo.titulo || fo.descripcion) {\n  const formMark = '<h2 class=\"section-title\">Formación</h2>';\n  const formIdx = html.indexOf(formMark);\n  if (formIdx !== -1) {\n    const sectionClose = html.indexOf('</section>', formIdx + formMark.length);\n    if (sectionClose !== -1) {\n      const formBlock = `\\n        <h2 class=\"section-title\">${esc(T('formacion'))}</h2>\\n        <div class=\"edu-entry\">\\n          <p class=\"edu-title\">${esc(fo.titulo)}</p>\\n          <p class=\"edu-school\">\\n            <span>${esc(fo.centro_ubicacion || '')}</span>\\n            <span>${esc(fo.anio || '')}</span>\\n          </p>\\n          <p class=\"edu-desc\">${escMultiline(fo.descripcion || '')}</p>\\n        </div>\\n      `;\n      html = html.substring(0, formIdx) + formBlock + html.substring(sectionClose);\n    }\n  }\n}\n\n// 9. Títulos de sección visibles (plantilla en español)\nhtml = html.replace('<h2>Sobre mí</h2>', `<h2>${esc(T('sobre_mi'))}</h2>`);\nhtml = html.replace('<h2>Tecnologías</h2>', `<h2>${esc(T('tecnologias'))}</h2>`);\nhtml = html.replace('<h2>Idiomas</h2>', `<h2>${esc(T('idiomas'))}</h2>`);\nhtml = html.replace('<h2>Soft Skills</h2>', `<h2>${esc(T('soft_skills'))}</h2>`);\nhtml = html.replace(\n  '<h2 class=\"section-title\">Experiencia Profesional</h2>',\n  `<h2 class=\"section-title\">${esc(T('experiencia'))}</h2>`\n);\nhtml = html.replace(\n  '<h2 class=\"section-title\">Formación</h2>',\n  `<h2 class=\"section-title\">${esc(T('formacion'))}</h2>`\n);\n\n// --- Guardar HTML del CV ---\nconst outPath = path.join(outDir, filename);\nfs.writeFileSync(outPath, html.replace('src=\"cv-editor.js\"', 'src=\"../cv-editor.js\"'), 'utf8');\n\n// --- Guardar carta de motivación ---\nlet cartaFile = '';\nif (d.carta_motivacion) {\n  cartaFile = `carta-motivacion-${empresa}.txt`;\n  fs.writeFileSync(path.join(outDir, cartaFile), d.carta_motivacion.trim(), 'utf8');\n}\n\n// --- Info de la oferta ---\nconst urlOriginal = $('Obtener Oferta').first().json['URL Original'] || '';\nconst ofertaTexto = $('Obtener Oferta').first().json['Texto de la Oferta'] || '';\n// Historial (index.html): siempre etiquetas y fecha en español\nconst now = new Date();\nconst fecha = now.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });\nconst descripcion = (d.descripcion_oferta || ofertaTexto.substring(0, 280))\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;');\n\nconst verOferta = 'Ver oferta ↗';\nconst verCv = 'Ver CV';\nconst verCarta = 'Ver carta ↗';\n\nconst urlCell = urlOriginal\n  ? `<a href=\"${urlOriginal}\" target=\"_blank\" rel=\"noopener\">${verOferta}</a>`\n  : '<span style=\"color:#aaa\">—</span>';\nconst cartaAttr = cartaFile\n  ? (d.carta_motivacion || '').trim().replace(/&/g, '&amp;').replace(/\"/g, '&quot;').replace(/\\n/g, '&#10;')\n  : '';\nconst cartaCell = cartaFile\n  ? `<a href=\"trabajos/${cartaFile}\" target=\"_blank\" data-carta=\"${cartaAttr}\">${verCarta}</a>`\n  : '<span style=\"color:#aaa\">—</span>';\nconst sentKey = empresa.replace(/[\"']/g, '');\n\nconst portalRaw = ($('Obtener Oferta').first().json['portal_empleo'] || '—').trim();\nconst portalCell = esc(portalRaw);\n\n// Orden fijo de columnas (historial index.html): Empresa | Portal | Fecha | Descripción | Oferta | CV | Carta | Enviado\nconst newRow = `        <tr>\\n          <td><strong>${empresa}</strong></td>\\n          <td class=\"portal\">${portalCell}</td>\\n          <td class=\"date\">${fecha}</td>\\n          <td class=\"desc\">${descripcion}</td>\\n          <td>${urlCell}</td>\\n          <td><a target=\"_blank\" href=\"trabajos/${filename}\">${verCv}</a></td>\\n          <td>${cartaCell}</td>\\n          <td class=\"tc\"><input type=\"checkbox\" class=\"cve-sent\" data-key=\"${sentKey}\"></td>\\n        </tr>`;\n\n// --- Actualizar index.html (marcador <!-- ROWS -->; si falta, se inserta antes de </tbody>) ---\nconst indexPath = path.join(rootDir, 'index.html');\nif (fs.existsSync(indexPath)) {\n  let indexHtml = fs.readFileSync(indexPath, 'utf8');\n  const marker = '<!-- ROWS -->';\n  if (!indexHtml.includes(marker)) {\n    indexHtml = indexHtml.replace(\n      /(<tbody[^>]*id\\s*=\\s*[\"']tbody[\"'][^>]*>)/i,\n      '$1\\n        ' + marker\n    );\n  }\n  if (indexHtml.includes(marker)) {\n    indexHtml = indexHtml.replace(marker, newRow + '\\n        ' + marker);\n  }\n  fs.writeFileSync(indexPath, indexHtml, 'utf8');\n}\n\nreturn [{ json: { empresa, filename, outPath } }];\n"
+      },
+      "id": "cv-node-004",
+      "name": "Generar HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { execSync } = require('child_process');\nconst outPath = $input.first().json.outPath;\nexecSync('cmd /c start \"\" \"' + outPath + '\"');\nreturn $input.all();"
+      },
+      "id": "cv-node-005",
+      "name": "Abrir en Browser",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "✓ CV generado",
+        "completionMessage": "={{ 'Archivo: ' + $('Generar HTML').first().json.filename + '\\n\\nUbicación: d:\\\\repos\\\\n8n\\\\' + $('Generar HTML').first().json.filename }}"
+      },
+      "id": "cv-node-006",
+      "name": "Fin del Formulario",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        300
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formulario CV": {
+      "main": [
+        [
+          {
+            "node": "Obtener Oferta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Oferta": {
+      "main": [
+        [
+          {
+            "node": "Preparar Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Contexto": {
+      "main": [
+        [
+          {
+            "node": "IA Personalizar CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA Personalizar CV": {
+      "main": [
+        [
+          {
+            "node": "Generar HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar HTML": {
+      "main": [
+        [
+          {
+            "node": "Abrir en Browser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abrir en Browser": {
+      "main": [
+        [
+          {
+            "node": "Fin del Formulario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

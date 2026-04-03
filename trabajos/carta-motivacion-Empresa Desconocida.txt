@@ -1,0 +1,13 @@
+Estimado/a equipo de contratación,
+
+Me dirijo a ustedes con gran entusiasmo para expresar mi interés en la posición de Desarrollador Frontend Senior. Aunque no he podido acceder a los detalles específicos de la oferta, mi perfil profesional se alinea fuertemente con las responsabilidades que suelen asociarse a un rol de esta envergadura, especialmente en entornos que valoran la innovación y la excelencia técnica.
+
+Cuento con una sólida trayectoria en el desarrollo de interfaces de usuario con React y TypeScript, donde mi enfoque va más allá de la implementación, buscando siempre la optimización y la escalabilidad. He liderado la construcción de componentes reutilizables a partir de sistemas de diseño como Figma y PatternLab, asegurando una traducción precisa y consistente del diseño a código, y contribuyendo activamente a la mejora de los flujos de trabajo entre diseño y desarrollo.
+
+Mi experiencia incluye la optimización del rendimiento de aplicaciones, la integración con APIs complejas y la aplicación de principios de arquitectura frontend para crear soluciones robustas y mantenibles. Además, mi pensamiento analítico y mi curiosidad por la mejora continua me impulsan a detectar ineficiencias en los procesos y a proponer soluciones innovadoras, incluso explorando la integración de tecnologías emergentes como la inteligencia artificial para automatizar y optimizar tareas.
+
+Estoy convencido de que mi capacidad para abordar problemas complejos, mi compromiso con la calidad del código y mi adaptabilidad serían un activo valioso para su equipo. Agradezco su tiempo y consideración, y espero tener la oportunidad de discutir cómo mis habilidades y experiencia pueden contribuir al éxito de sus proyectos.
+
+Atentamente,
+
+Damian Nardini

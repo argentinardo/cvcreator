@@ -1,0 +1,7 @@
+canva.integration.txt
+drive.integrations.txt
+client_secret_*.json
+*.env
+*.secret
+*.secret
+deploy/.git/

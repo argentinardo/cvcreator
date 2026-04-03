@@ -1,0 +1,14 @@
+Estimados/as responsables de selección de Arelance,
+
+Me dirijo a ustedes con gran entusiasmo tras conocer su oferta para un/a Desarrollador/a Frontend VueJS, especialmente por la oportunidad de contribuir a un proyecto innovador en el Sector Defensa. Mi trayectoria profesional se ha centrado en el desarrollo frontend moderno, con una sólida base en JavaScript, HTML, CSS y arquitecturas de componentes, lo que me permite adaptarme y dominar rápidamente nuevas tecnologías y frameworks.
+
+Aunque mi experiencia principal se ha desarrollado con React, poseo una profunda comprensión de los principios de desarrollo frontend que son directamente transferibles a VueJS. Mi capacidad de aprendizaje autónomo y mi interés por la mejora continua me impulsan a explorar y dominar nuevos ecosistemas tecnológicos con agilidad. He trabajado extensamente en la traducción de diseños complejos (Figma) a implementaciones precisas y escalables, aplicando metodologías CSS como BEM para garantizar la consistencia y mantenibilidad del código.
+
+Además, mi experiencia incluye la implementación de testing unitario con Jest, el uso de herramientas de empaquetado como Webpack y Vite, y la gestión de código con Gitflow, habilidades que se alinean perfectamente con los requisitos de la posición. Mi enfoque analítico y mi orientación a la resolución de problemas me permiten no solo ejecutar tareas, sino también identificar ineficiencias y proponer soluciones que optimicen los procesos de desarrollo.
+
+Valoro enormemente la modalidad de trabajo híbrida y la naturaleza desafiante del proyecto en el Sector Defensa. Estoy convencido de que mi perfil técnico, mi adaptabilidad y mi compromiso con la excelencia pueden aportar un valor significativo a su equipo.
+
+Agradezco de antemano su tiempo y consideración. Adjunto mi CV para su revisión y quedo a su disposición para una entrevista.
+
+Atentamente,
+Damian Nardini

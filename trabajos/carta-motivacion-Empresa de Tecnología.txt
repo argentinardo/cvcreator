@@ -1,0 +1,13 @@
+Estimado equipo de contratación,
+
+Me dirijo a ustedes con gran interés en las oportunidades de Ingeniero/a Frontend en Estados Unidos que se presentan en LinkedIn. Mi trayectoria como desarrollador frontend se caracteriza por una sólida base técnica en React y TypeScript, y una constante búsqueda de la excelencia en la construcción de interfaces de usuario.
+
+Mi enfoque trasciende la mera implementación; me dedico a comprender la lógica subyacente y la arquitectura de software para crear soluciones que no solo funcionen, sino que sean escalables, mantenibles y eficientes. He trabajado activamente en la traducción de diseños complejos a código, utilizando sistemas de componentes y herramientas como Figma para asegurar una consistencia visual impecable y una experiencia de usuario fluida.
+
+Además, poseo una marcada orientación a la mejora continua y una capacidad innata para identificar y resolver ineficiencias en los procesos de desarrollo. Mi interés en áreas como la inteligencia artificial y los patrones de arquitectura frontend (como BFF) me impulsa a explorar nuevas soluciones y a aportar una perspectiva innovadora en la optimización de sistemas. Esta mentalidad analítica y crítica me permite abordar desafíos complejos y proponer mejoras prácticas que benefician al equipo y al producto.
+
+Estoy convencido de que mi combinación de habilidades técnicas avanzadas, pensamiento estructurado y pasión por la innovación se alinea perfectamente con las necesidades de un entorno tecnológico dinámico. Agradezco su tiempo y consideración, y espero tener la oportunidad de discutir cómo puedo contribuir al éxito de su equipo.
+
+Atentamente,
+
+Damian Nardini

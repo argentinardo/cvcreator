@@ -1,0 +1,43 @@
+Globant – Rosario, Argentina
+Front-End / Presentation Layout Developer
+2012 - 2014
+Trabajé para clientes de renombre como BlackBerry, EMC, Mastercard y Mercedes-Benz.
+Responsable de la maquetación en HTML5/CSS3 y desarrollo en JS.
+Uso de frameworks (Bootstrap, Foundation), preprocesadores (Sass, Less) y librerías JavaScript (jQuery).
+
+Beezy – Barcelona, España
+2016 - 2017
+Front-End Developer
+A cargo de la maquetación del sitio, incluyendo desarrollo en HTML/CSS.
+Manejo de tecnologías como Sass, Handlebars, Webpack, Git, JSON y maquetación para emails en todo tipo de dispositivos.
+
+GPS – Parc Tecnològic de Nou Barris, Barcelona
+Front-End Developer
+2018 - 2019
+Desarrollo front-end de aplicaciones con Vuetify y creación de componentes en Vue.js.
+Configuración de Webpack y diseño visual de componentes y nuevas secciones
+
+Suntransfers – Barcelona, España
+Front-End / Css Architect
+2020
+Responsable del área de maquetación del sitio, implementando arquitectura BEMIT (BEM + ITCSS).
+Uso de Git/GitHub, JavaScript, CSS (Less, Sass) y metodologías ágiles (Scrum, Jira, Slack).
+
+MULTIPLICA – Barcelona, España
+Front-End Developer
+2020 - 2025
+Diseñé y mantuve interfaces de usuario atractivas y funcionales para clientes como Aedas, Occident y Balearia.
+Optimicé el rendimiento de aplicaciones web, asegurando tiempos de carga rápidos y navegación fluida.
+Integré servicios y APIs junto a diseñadores y desarrolladores back-end, implementando soluciones tecnológicas innovadoras.
+Apliqué metodologías ágiles para garantizar la entrega eficiente de proyectos de alto impacto.
+
+Emprendimiento Freelance – Barcelona, España
+Automation Engineer - Front End Dev
+2025- actualidad
+Implementación de automatizaciones empresariales usando n8n.
+Autoalojamiento de n8n con Docker y llms en local
+Integración de WhatsApp para flujos de atención y gestión interna.
+Automatización de procesos usando Google workspace
+Flujos orientados a reducción de tareas manuales y optimización.
+Mantenimiento, mejora y debugging de flujos en producción.
+Desarrollo de interfaces web intuitivas para administración de flujos
